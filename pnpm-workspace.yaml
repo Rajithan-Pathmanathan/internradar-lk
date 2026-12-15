@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm blocks package install scripts unless allowed here.
+# esbuild (used by tsx) and Prisma (downloads its engines) need theirs.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true

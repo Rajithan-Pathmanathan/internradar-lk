@@ -1,0 +1,22 @@
+{
+  "name": "internradar-lk",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @internradar/db exec prisma migrate dev",
+    "db:studio": "pnpm --filter @internradar/db exec prisma studio",
+    "db:generate": "pnpm --filter @internradar/db exec prisma generate",
+    "db:smoke": "tsx --env-file=.env packages/db/smoke.ts",
+    "typecheck": "tsc -p packages/db"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,163 @@
+// InternRadar LK database schema.
+// Flow: Source -> RawListing (as fetched) -> Job (clean, merged) <- JobSource (where seen) <- UserTracking (my status)
+// The database URL is set in ../prisma.config.ts (Prisma 7 style).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SourceKind {
+  PORTAL
+  COMPANY
+}
+
+// Display names in the UI: CloudDevOps -> "Cloud/DevOps", CybersecuritySOC -> "Cybersecurity/SOC"
+enum Category {
+  SysAdmin
+  CloudDevOps
+  SRE
+  CybersecuritySOC
+  Other
+}
+
+enum RoleType {
+  Intern
+  Trainee
+  Excluded
+}
+
+// OnSite -> "On-site" in the UI
+enum WorkMode {
+  OnSite
+  Hybrid
+  Remote
+  Unknown
+}
+
+// "New" and "Closing Soon" are computed at query time, never stored.
+enum TrackStatus {
+  Saved
+  Applied
+  Interviewing
+  Rejected
+  Offer
+}
+
+enum RunStatus {
+  Running
+  Success
+  Failed
+}
+
+model Source {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique // "TopJobs", "WSO2"
+  kind       SourceKind
+  baseUrl    String
+  enabled    Boolean    @default(true)
+  robotsNote String? // what robots.txt allows / disallows
+  createdAt  DateTime   @default(now())
+
+  rawListings RawListing[]
+  jobSources  JobSource[]
+  runs        ScrapeRun[]
+
+  @@map("sources")
+}
+
+model RawListing {
+  id          Int       @id @default(autoincrement())
+  sourceId    Int
+  rawId       String // id of the posting on the source site
+  url         String
+  payload     Json // raw data exactly as fetched (JSON, or { html: "..." })
+  contentHash String // sha256 of payload; changes => re-parse
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  parsedAt    DateTime? // null = not yet turned into a Job
+
+  source    Source     @relation(fields: [sourceId], references: [id])
+  jobSource JobSource?
+
+  @@unique([sourceId, rawId])
+  @@map("raw_listings")
+}
+
+model Job {
+  id          Int       @id @default(autoincrement())
+  fingerprint String    @unique // normalized company + title + closingDate
+  title       String
+  company     String // canonical, e.g. "WSO2"
+  category    Category
+  roleType    RoleType
+  location    String
+  workMode    WorkMode
+  postedDate  DateTime? @db.Date
+  closingDate DateTime? @db.Date
+  skills      String[]
+  applyUrl    String // company direct link preferred
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  isActive    Boolean   @default(true) // false once gone from every source
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  sources  JobSource[]
+  tracking UserTracking?
+
+  @@index([isActive, closingDate])
+  @@map("jobs")
+}
+
+model JobSource {
+  id           Int      @id @default(autoincrement())
+  jobId        Int
+  sourceId     Int
+  rawListingId Int      @unique
+  sourceUrl    String
+  applyUrl     String
+  firstSeenAt  DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  job        Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  source     Source     @relation(fields: [sourceId], references: [id])
+  rawListing RawListing @relation(fields: [rawListingId], references: [id])
+
+  @@index([jobId])
+  @@map("job_sources")
+}
+
+model UserTracking {
+  id        Int         @id @default(autoincrement())
+  jobId     Int         @unique // single user => one row per job
+  status    TrackStatus
+  notes     String?
+  appliedAt DateTime?
+  updatedAt DateTime    @updatedAt
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("user_tracking")
+}
+
+model ScrapeRun {
+  id           Int       @id @default(autoincrement())
+  sourceId     Int
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  status       RunStatus @default(Running)
+  itemsFound   Int       @default(0)
+  itemsNew     Int       @default(0)
+  itemsChanged Int       @default(0)
+  error        String?
+
+  source Source @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId, startedAt])
+  @@map("scrape_runs")
+}
