@@ -16,7 +16,7 @@ Difficulty: 1 = clean public JSON … 5 = hard / not possible.
 | 4 | XpressJobs | Portal | JSON (`/api/jobs/searchJobs`) | xpress.jobs | 1 | ✅ |
 | 5 | Pearson | Company | JSON (`/api/v1/solr/search`) | pearson.jobs | 1 | ✅ |
 | 6 | Rooster.jobs | Portal | JSON (POST, body to capture) | api.rooster.jobs | 2 | ✅ |
-| 7 | WSO2 / Choreo Labs | Company | Cheerio (HTML list) | choreolabs.com | 2 | ✅ |
+| 7 | WSO2 / Choreo Labs | Company | Cheerio (HTML list) | choreolabs.com | 5 | ⛔ **DISABLED** — Cloudflare challenge (2026-12-16) |
 | 8 | MillenniumIT ESP | Company | Cheerio (Manatal career page) | www.careers-page.com | 2 | ✅ |
 | 9 | N-able (Sri Lanka) | Company | Cheerio (single careers page) | www.n-able.biz | 2 | ✅ |
 | 10 | IFS | Company | Cheerio (SmartRecruiters HTML) | careers.smartrecruiters.com | 2 | ✅ (API is robots-disallowed) |
@@ -179,6 +179,14 @@ bots, while its HTML career host does not — always check the exact host you wi
   e.g. `/careers/300/2026-10-associate-enterprise-architect-sri-lanka` → rawId = `<id>`,
   country is in the slug (filter `sri-lanka`).
 - Canonical company name: keep "WSO2" (alias "Choreo Labs" → "WSO2" in Phase 5).
+- Internships are on a second page `/careers/internships/` (`.pd-card-col` cards: `data-pd-team`,
+  `data-pd-location`, `<h5>` title; 3 on 2026-12-16 incl. "Intern - Security Operations Center").
+  The main page holds all 20 jobs in the HTML ("Load More" only un-hides cards).
+- ⛔ **Disabled 2026-12-16:** Cloudflare answers our Node client with **403 `cf-mitigated: challenge`**
+  ("Just a moment…"), although plain curl got 200. Imitating curl/a browser to pass it = bypassing bot
+  protection → not allowed. Adapter `sources/wso2.ts` + test are kept; seed has `enabled: false`.
+  Coverage: intern.lk lists Choreo Labs internships (the SOC internship was found there).
+  Re-enable only if a plain request gets 200 again.
 
 ### MillenniumIT ESP
 - Site moved: `millenniumitesp.com` → `https://www.mitesp.com`. Careers page links

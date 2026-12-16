@@ -156,7 +156,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | intern.lk | `sources/internlk.ts` | ✅ live-verified 2026-12-16 (196 jobs, 22 IT internships) |
 | Pearson | `sources/pearson.ts` | ✅ live-verified 2026-12-16 (7 jobs, 1 request) |
 | Rooster.jobs | `sources/rooster.ts` | ✅ live-verified 2026-12-16 (191 jobs, 16 requests) |
-| WSO2, MillenniumIT ESP, N-able, NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — add `cheerio` dependency with the first one) |
+| WSO2 / Choreo Labs | `sources/wso2.ts` | ⛔ disabled 2026-12-16 — Cloudflare challenge to our client (no bypass); covered via intern.lk |
+| MillenniumIT ESP, N-able, NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — already installed; MillenniumIT ESP next) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -655,3 +656,7 @@ Add one entry per work session (newest at the bottom).
 - **2026-12-16 — ikman.lk done (Claude Code).** 4 category pages, JSON from `window.initialData`;
   phone numbers never stored (test checks it). Few internships here — mostly technician/support.
   Next: the Cheerio group (WSO2 first, add `cheerio`).
+- **2026-12-16 — WSO2 built, then disabled (Claude Code).** `cheerio` added. Adapter + test work on
+  saved pages, but live runs got Cloudflare 403 `cf-mitigated: challenge` → seed `enabled: false`
+  (no bypass). Lesson: before writing an HTML adapter, probe once with Node `fetch` (not curl) —
+  some sites treat them differently. Next: MillenniumIT ESP.
