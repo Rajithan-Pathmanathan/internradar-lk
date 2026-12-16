@@ -1,6 +1,7 @@
 import type { SourceAdapter } from "./types.ts";
 import { ikman } from "./ikman.ts";
 import { internlk } from "./internlk.ts";
+import { mitesp } from "./mitesp.ts";
 import { pearson } from "./pearson.ts";
 import { rooster } from "./rooster.ts";
 import { workday } from "./workday.ts";
@@ -31,4 +32,5 @@ export const adapters: SourceAdapter[] = [
   rooster,
   ikman,
   wso2,
+  mitesp,
 ];
