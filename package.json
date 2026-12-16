@@ -12,10 +12,11 @@
     "db:studio": "pnpm --filter @internradar/db exec prisma studio",
     "db:generate": "pnpm --filter @internradar/db exec prisma generate",
     "db:seed": "tsx --env-file=.env packages/db/seed.ts",
-    "db:smoke":"tsx --env-file=.env packages/db/smoke.ts",
+    "db:smoke": "tsx --env-file=.env packages/db/smoke.ts",
     "scrape": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts",
     "test": "node --import tsx --test \"apps/scraper/test/*.test.ts\"",
-    "typecheck": "tsc -p packages/db && tsc -p apps/scraper"
+    "typecheck": "tsc -p packages/db && tsc -p apps/scraper",
+    "audit:dropped": "tsx --env-file=.env apps/scraper/src/pipeline/audit.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

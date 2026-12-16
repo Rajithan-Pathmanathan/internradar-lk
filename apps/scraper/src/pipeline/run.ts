@@ -1,15 +1,18 @@
-// Entry point: pnpm scrape [--source "Sysco LABS"]
+// Entry point: pnpm scrape [--source "Sysco LABS"] [--reparse]
 // For each enabled source that has an adapter:
 //   1. log a ScrapeRun   2. fetch → upsert raw_listings (new / changed / unchanged by content hash)
-//   3. parse pending raw listings → upsert jobs + job_sources   4. close the ScrapeRun
+//   3. parse + classify pending raw listings → upsert jobs + job_sources (or drop if out of scope)
+//   4. close the ScrapeRun
+// --reparse: skip 1, 2 and 4 — mark every stored raw listing pending and redo step 3. No network.
 // One failing source never stops the others.
 import { parseArgs } from "node:util";
 import { prisma, type Prisma, type Source } from "@internradar/db";
 import { sha256 } from "../lib/cache.ts";
 import { adapters } from "../sources/index.ts";
+import { classify } from "./classify.ts";
 import type { NormalizedJob, SourceAdapter } from "../sources/types.ts";
 
-const { values: args } = parseArgs({ options: { source: { type: "string" } } });
+const { values: args } = parseArgs({ options: { source: { type: "string" }, reparse: { type: "boolean" } } });
 
 const sources = await prisma.source.findMany({
   where: { enabled: true, ...(args.source ? { name: args.source } : {}) },
@@ -23,7 +26,8 @@ for (const source of sources) {
     if (args.source) console.error(`No adapter written yet for "${source.name}"`);
     continue;
   }
-  await runSource(source, adapter);
+  if (args.reparse) await reparseSource(source, adapter);
+  else await runSource(source, adapter);
 }
 await prisma.$disconnect();
 
@@ -39,12 +43,18 @@ async function runSource(source: Source, adapter: SourceAdapter) {
     }
     const parsed = await parsePending(source.id, adapter);
     await prisma.scrapeRun.update({ where: { id: run.id }, data: { ...counts, status: "Success", finishedAt: new Date() } });
-    console.log(JSON.stringify({ event: "run", source: source.name, status: "Success", ...counts, parsed }));
+    console.log(JSON.stringify({ event: "run", source: source.name, status: "Success", ...counts, ...parsed }));
   } catch (err) {
     const error = err instanceof Error ? err.stack ?? err.message : String(err);
     await prisma.scrapeRun.update({ where: { id: run.id }, data: { ...counts, status: "Failed", error, finishedAt: new Date() } });
     console.error(JSON.stringify({ event: "run", source: source.name, status: "Failed", ...counts, error }));
   }
+}
+
+async function reparseSource(source: Source, adapter: SourceAdapter) {
+  await prisma.rawListing.updateMany({ where: { sourceId: source.id }, data: { parsedAt: null } });
+  const parsed = await parsePending(source.id, adapter);
+  console.log(JSON.stringify({ event: "reparse", source: source.name, ...parsed }));
 }
 
 /** Insert or update one raw listing; tells whether it was new, changed or unchanged. */
@@ -70,14 +80,20 @@ async function storeRaw(sourceId: number, rawId: string, url: string, payload: u
   return "unchanged";
 }
 
-/** Turn every not-yet-parsed raw listing of this source into a Job (+ JobSource link). */
+/** Turn every not-yet-parsed raw listing of this source into a Job (+ JobSource link), or drop it. */
 async function parsePending(sourceId: number, adapter: SourceAdapter) {
   const pending = await prisma.rawListing.findMany({ where: { sourceId, parsedAt: null } });
   let parsed = 0;
+  const dropped = { remote: 0, location: 0, domain: 0 };
   for (const raw of pending) {
     try {
-      const job = adapter.parse({ rawId: raw.rawId, url: raw.url, payload: raw.payload });
-      if (job) await saveJob(sourceId, raw.id, job);
+      const parsedJob = adapter.parse({ rawId: raw.rawId, url: raw.url, payload: raw.payload });
+      const verdict = parsedJob ? classify(parsedJob) : null;
+      if (verdict && !verdict.dropReason) await saveJob(sourceId, raw.id, verdict.job);
+      else {
+        if (verdict?.dropReason) dropped[verdict.dropReason]++;
+        await unlinkRaw(raw.id); // was it in scope before? remove its Job link now
+      }
       await prisma.rawListing.update({ where: { id: raw.id }, data: { parsedAt: new Date() } });
       parsed++;
     } catch (err) {
@@ -85,7 +101,20 @@ async function parsePending(sourceId: number, adapter: SourceAdapter) {
       console.error(JSON.stringify({ event: "parse-error", rawListingId: raw.id, error: String(err) }));
     }
   }
-  return parsed;
+  return { parsed, kept: parsed - dropped.remote - dropped.location - dropped.domain, dropped };
+}
+
+/** Remove this raw listing's job link, and the job itself if no other source still lists it. */
+async function unlinkRaw(rawListingId: number) {
+  const link = await prisma.jobSource.findUnique({ where: { rawListingId }, select: { jobId: true } });
+  if (!link) return;
+  await prisma.jobSource.delete({ where: { rawListingId } });
+  await deleteIfOrphan(link.jobId);
+}
+
+/** A job no source lists any more is removed — unless the owner already tracks it (Saved/Applied…). */
+async function deleteIfOrphan(jobId: number) {
+  await prisma.job.deleteMany({ where: { id: jobId, sources: { none: {} }, tracking: { is: null } } });
 }
 
 async function saveJob(sourceId: number, rawListingId: number, job: NormalizedJob) {
@@ -110,5 +139,7 @@ async function saveJob(sourceId: number, rawListingId: number, job: NormalizedJo
     update: { ...data, lastSeenAt: now, isActive: true },
   });
   const link = { jobId: saved.id, sourceId, sourceUrl: job.sourceUrl, applyUrl: job.applyUrl, lastSeenAt: now };
+  const before = await prisma.jobSource.findUnique({ where: { rawListingId }, select: { jobId: true } });
   await prisma.jobSource.upsert({ where: { rawListingId }, create: { rawListingId, ...link }, update: link });
+  if (before && before.jobId !== saved.id) await deleteIfOrphan(before.jobId); // fingerprint changed on re-parse
 }
