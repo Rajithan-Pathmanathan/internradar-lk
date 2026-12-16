@@ -243,6 +243,14 @@ bots, while its HTML career host does not — always check the exact host you wi
 - robots.txt: only `/wp-admin/` disallowed.
 - Method: **Cheerio** — list page links `/careers-people/<slug>/` (4 on 2026-12-16, incl.
   "Intern – Cyber Security") → rawId = slug; title/description from the detail page. No dates shown.
+- **Built (Phase 3):** Cloudflare in front, but Node fetch gets 200 (no challenge). List `.img-content-card`
+  → job pages (1 + 4 requests). Job page: `h1.double-heading-1` title, `.double-para` with
+  "Job Type: Full Time - Internship" / "Job Location: Colombo", description in `.double-heading-paragraph`,
+  `.comp-heading-with-list`. Apply: email CV to the address on the page, or its form (we only link).
+  Job type containing "Internship" → Intern. Re-run 0 new.
+- ⚠ Phase 5: the same "Intern - Cyber Security" also comes from intern.lk **with** a closing date
+  (2027-01-02); NCINGA's own page has none → fingerprints differ, so dedupe must rely on
+  company + title similarity, not closingDate.
 
 ### ikman.lk (IT jobs) — added 2026-12-16
 - robots.txt `User-agent: *`: disallows URLs with `?query=`, `sort=`, `filters=`, `type=`, `c=` …;

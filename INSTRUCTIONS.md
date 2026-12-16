@@ -159,7 +159,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | WSO2 / Choreo Labs | `sources/wso2.ts` | ⛔ disabled 2026-12-16 — Cloudflare challenge to our client (no bypass); covered via intern.lk |
 | MillenniumIT ESP | `sources/mitesp.ts` | ✅ live-verified 2026-12-16 (42 jobs, 3 internships, 2 requests) |
 | N-able | `sources/nable.ts` | ✅ live-verified 2026-12-16 (11 jobs, 1 request) |
-| NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; NCINGA next — probe with Node fetch first) |
+| NCINGA (`ncinga.net`) | `sources/ncinga.ts` | ✅ live-verified 2026-12-16 (4 jobs, 2 internships, 5 requests) |
+| IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; IFS next — probe with Node fetch first) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -666,3 +667,7 @@ Add one entry per work session (newest at the bottom).
   security internships. Next: N-able.
 - **2026-12-16 — N-able done (Claude Code).** One page, 11 jobs, descriptions kept for work-mode words.
   Next: NCINGA.
+- **2026-12-16 — NCINGA done (Claude Code).** List + 4 job pages. Same SOC internship also on intern.lk
+  with a closing date → Phase 5 dedupe must not depend on closingDate alone. Tip: after changing a
+  parser, set `"parsedAt" = null` for that source's raw_listings and run once to re-parse.
+  Next: IFS.
