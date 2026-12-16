@@ -24,7 +24,9 @@ Difficulty: 1 = clean public JSON … 5 = hard / not possible.
 | 12 | Dialog Axiata | Company | Cheerio (MiHCM portal HTML) | hcmcloud.dialog.lk | 3 | ✅ |
 | 13 | TopJobs | Portal | Cheerio (JSP list) | www.topjobs.lk | 3 | ✅ (ads are often images) |
 | 14 | Virtusa | Company | — | www.virtusa.com | 5 | ⛔ **SKIPPED** — bot protection |
-| 15 | NCINGA | Company | — | ncinga.com → buyogo.com | 5 | ⛔ **SKIPPED** — no careers page |
+| 15 | NCINGA | Company | Cheerio (WordPress careers page) | www.ncinga.net | 1 | ✅ (re-found 2026-12-16; was ⛔) |
+| 16 | ikman.lk | Portal | Embedded JSON in HTML (`window.initialData`) | ikman.lk | 2 | ✅ added 2026-12-16 |
+| 17 | LinkedIn Jobs | Portal | — | www.linkedin.com | 5 | ⛔ **SKIPPED** — robots.txt `Disallow: /` |
 
 Skipped companies are still covered indirectly: their postings usually appear on TopJobs,
 XpressJobs, intern.lk and Rooster.
@@ -212,6 +214,32 @@ bots, while its HTML career host does not — always check the exact host you wi
 - Getting past it would mean disguising the scraper as a browser = bypassing bot protection,
   which our rules forbid. Rely on portals. Revisit only if Virtusa publishes a public feed.
 
-### NCINGA ⛔ SKIPPED
-- `ncinga.com` redirects to `buyogo.com` (Buyogo Venture Studio). `buyogo.com/career` → 404.
-  robots.txt empty. No listings page exists today → nothing to scrape. Rely on portals.
+### NCINGA — `ncinga.net`
+- Old recon looked at `ncinga.com` (→ buyogo.com, no careers page). The real site is
+  **`https://www.ncinga.net/careers-people/`** (WordPress), found from the user's source list 2026-12-16.
+- robots.txt: only `/wp-admin/` disallowed.
+- Method: **Cheerio** — list page links `/careers-people/<slug>/` (4 on 2026-12-16, incl.
+  "Intern – Cyber Security") → rawId = slug; title/description from the detail page. No dates shown.
+
+### ikman.lk (IT jobs) — added 2026-12-16
+- robots.txt `User-agent: *`: disallows URLs with `?query=`, `sort=`, `filters=`, `type=`, `c=` …;
+  plain category pages and `?page=N` are allowed. (`Disallow: /` only applies to CCBot, Baiduspider etc.)
+- Category: **IT and Network Industry** → `https://ikman.lk/en/ads/sri-lanka/it-and-network-industry-jobs`
+  (91 ads, 25 per page → 4 pages on 2026-12-16).
+- Method: page HTML contains `window.initialData = {...}` → `serp.ads.data.ads[]` (id, slug, title,
+  location, category, `details.deadline`) and `paginationData.total`. No Playwright needed.
+- ⚠ Ads contain **phone numbers** (`details.apply_via.phone_numbers`) — whitelist fields and drop them.
+- Mostly technician / IT support / web roles; few internships. `timeStamp` ("6 minutes") is volatile.
+
+### LinkedIn Jobs ⛔ SKIPPED
+- robots.txt `User-agent: *` → `Disallow: /` and states automated access needs LinkedIn's
+  written permission. Not scraped. Its MNC postings (LSEG, Pearson, Sysco LABS, IFS) are covered by
+  their own career sites.
+
+### Hints from the user's source list (2026-12-16)
+- TopJobs: functional areas `FA=HNS` (Hardware/Networks/Systems) and `FA=SDQ`.
+- intern.lk: static category pages `/internships/it-software` and `/internships/it-hardware-networks-systems`
+  (24 job links in plain HTML) — possible extra input beyond the 20-item API limit.
+- ITPro.lk: `/jobs/devops-cloud/internship/`. XpressJobs: `/jobs/internship-jobs`.
+- Already covered: Choreo Labs (WSO2), MillenniumIT ESP, Sysco LABS, IFS, N-able (`n-able.biz`),
+  LSEG, Pearson, Dialog. Virtusa stays skipped (bot protection).
