@@ -163,7 +163,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | IFS | `sources/ifs.ts` | ✅ live-verified 2026-12-16 (24 Colombo jobs, 1 request) |
 | ITPro.lk | `sources/itpro.ts` | ✅ live-verified 2026-12-16 (145 jobs, 4 requests, 10 s gaps) |
 | Dialog Axiata | `sources/dialog.ts` | ✅ live-verified 2026-12-16 (31 vacancies, 7 internships, 2 requests) |
-| TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
+| TopJobs | `sources/topjobs.ts` | ✅ live-verified 2026-12-16 (209 ads, HNS + SDQ, 2 requests) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -679,3 +679,4 @@ Add one entry per work session (newest at the bottom).
 - **2026-12-16 — ITPro.lk done (Claude Code).** Page 1 of 4 categories; `politeFetch` got a
   `minGapMs` option (also applied to the robots.txt request) for sites that want >5 s gaps.
 - **2026-12-16 — Dialog done (Claude Code).** MiHCM portal, closing dates, "Interns" company group.
+- **2026-12-16 — TopJobs done (Claude Code).** FA=HNS + SDQ tables; dates parsed from "Tue Dec 29 2026".

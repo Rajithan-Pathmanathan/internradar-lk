@@ -48,6 +48,11 @@ bots, while its HTML career host does not — always check the exact host you wi
 - Fields in list: title, company, closing date (verify), location sometimes.
 - Gotchas: many ads are **images** (title only from the list row; no text body). URLs contain
   `jsessionid` — strip it. Old Java site: expect odd HTML; parse defensively.
+- **Built (Phase 3):** FA=**HNS** (IT hardware/networks/systems, from the user's list) + FA=SDQ, one page
+  each, 2 requests. Rows `tr[onclick^=createAlert]` (args rid, ac, jc, ec) → rawId = jc; `h2` title,
+  `h1` company, cells: opening date, closing date ("Tue Dec 29 2026"), town. 209 unique ads on
+  2026-12-16, re-run 0 new. HNS is rich in IT internships/trainee roles (Deloitte, Akbar Brothers, Hemas,
+  Union Assurance cyber security trainees). Phase 4: add words like "threat hunter" to the security rules.
 
 ### XpressJobs
 - Listing: React SPA; data from a public JSON API.
