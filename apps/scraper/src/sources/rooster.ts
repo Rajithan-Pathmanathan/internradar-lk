@@ -82,7 +82,7 @@ export function parseRooster(item: RawItem): NormalizedJob | null {
   return {
     title: j.title.replace(/\s+/g, " ").trim(),
     company: (j.subsidiary_company_name ?? j.company_name ?? "").trim(),
-    category: categoryOf(j.title),
+    category: categoryOf(j.title, `${j.class} ${j.subclass} ${j.description}`),
     roleType: roleType === "Excluded" && j.job_type === "internship" ? "Intern" : roleType,
     location: j.location ?? "",
     workMode: roosterWorkMode(j.remote, j.description ?? ""),
@@ -93,6 +93,7 @@ export function parseRooster(item: RawItem): NormalizedJob | null {
     applyUrl: jobUrl(j.id),
     sourceUrl: jobUrl(j.id),
     rawId: String(j.id),
+    description: j.description ?? "",
   };
 }
 

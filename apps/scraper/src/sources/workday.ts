@@ -87,7 +87,7 @@ export function parseWorkday(item: RawItem, cfg: Pick<WorkdayConfig, "name" | "c
   return {
     title: info.title.trim(),
     company: cfg.company,
-    category: categoryOf(info.title),
+    category: categoryOf(info.title, description),
     roleType: roleTypeOf(info.title),
     location,
     workMode: workModeOf(`${info.remoteType ?? ""} ${description}`),
@@ -98,5 +98,6 @@ export function parseWorkday(item: RawItem, cfg: Pick<WorkdayConfig, "name" | "c
     applyUrl: info.externalUrl,
     sourceUrl: info.externalUrl,
     rawId: info.jobReqId,
+    description,
   };
 }

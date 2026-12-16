@@ -71,7 +71,7 @@ export function parseXpressJobs(item: RawItem): NormalizedJob | null {
   return {
     title: j.jobTitle.replace(/\s+/g, " ").trim(),
     company: j.organizationName.trim(),
-    category: categoryOf(j.jobTitle),
+    category: categoryOf(j.jobTitle, j.overview ?? ""),
     roleType: roleTypeOf(j.jobTitle),
     location,
     workMode: xpressWorkMode(`${j.jobTitle} ${j.overview ?? ""}`, location, j.remote),
@@ -82,6 +82,7 @@ export function parseXpressJobs(item: RawItem): NormalizedJob | null {
     applyUrl: jobUrl(j.jobId),
     sourceUrl: jobUrl(j.jobId),
     rawId: String(j.jobId),
+    description: j.overview ?? "",
   };
 }
 

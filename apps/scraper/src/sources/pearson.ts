@@ -71,7 +71,7 @@ export function parsePearson(item: RawItem): NormalizedJob | null {
   return {
     title: j.title_exact.trim(),
     company: "Pearson",
-    category: categoryOf(j.title_exact),
+    category: categoryOf(j.title_exact, htmlToText(j.description ?? "")),
     roleType: roleTypeOf(j.title_exact),
     location: [j.location_exact, j.country_exact].filter(Boolean).join(", "),
     workMode: pearsonWorkMode(j.other, j.description ?? ""),
@@ -82,6 +82,7 @@ export function parsePearson(item: RawItem): NormalizedJob | null {
     applyUrl: url,
     sourceUrl: url,
     rawId: j.guid,
+    description: htmlToText(j.description ?? ""),
   };
 }
 

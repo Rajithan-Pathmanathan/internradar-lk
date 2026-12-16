@@ -15,6 +15,8 @@ export type NormalizedJob = {
   applyUrl: string;
   sourceUrl: string;
   rawId: string;
+  /** Pipeline only (not stored): text the classifier reads for skills. */
+  description?: string;
 };
 
 /** One posting exactly as the site gave it (payload must hold only stable fields: it is hashed). */

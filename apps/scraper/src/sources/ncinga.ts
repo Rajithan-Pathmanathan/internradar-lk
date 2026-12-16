@@ -57,7 +57,7 @@ export function parseNcinga(item: RawItem): NormalizedJob | null {
   return {
     title: j.title,
     company: "NCINGA",
-    category: categoryOf(j.title),
+    category: categoryOf(j.title, j.description),
     roleType: roleType === "Excluded" && /intern/i.test(j.jobType) ? "Intern" : roleType,
     location: !j.location ? "Sri Lanka" : /sri lanka/i.test(j.location) ? j.location : `${j.location}, Sri Lanka`,
     workMode: workModeOf(j.description),
@@ -68,5 +68,6 @@ export function parseNcinga(item: RawItem): NormalizedJob | null {
     applyUrl: j.url,
     sourceUrl: j.url,
     rawId: j.slug,
+    description: j.description,
   };
 }

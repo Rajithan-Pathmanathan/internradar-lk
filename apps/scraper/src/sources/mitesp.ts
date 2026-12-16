@@ -58,7 +58,7 @@ export function parseMitesp(item: RawItem): NormalizedJob | null {
   return {
     title: c.title,
     company: "MillenniumIT ESP",
-    category: categoryOf(c.title),
+    category: categoryOf(c.title, c.department), // department e.g. "Managed Services", "Cyber Security"
     roleType: roleTypeOf(c.title),
     location: c.location || "Sri Lanka", // a few cards list no location; the company is Sri Lanka only
     workMode: "Unknown", // only on the job page

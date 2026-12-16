@@ -76,7 +76,7 @@ export function parseInternLk(item: RawItem): NormalizedJob | null {
   return {
     title: j.title.replace(/\s+/g, " ").trim(),
     company: (j.company?.name ?? "").trim(),
-    category: categoryOf(j.title),
+    category: categoryOf(j.title, `${j.category} ${(j.skills ?? []).join(" ")}`),
     roleType: internLkRoleType(j.title, j.employment_type),
     location: j.location ?? "",
     workMode: WORK_MODES[j.work_mode] ?? "Unknown",

@@ -47,7 +47,7 @@ export function parseNable(item: RawItem): NormalizedJob | null {
   return {
     title: j.title,
     company: "N-able",
-    category: categoryOf(j.title),
+    category: categoryOf(j.title, j.description),
     roleType: roleTypeOf(j.title),
     location: j.meta || "Colombo, Sri Lanka", // most jobs show no location; N-able is Colombo-based
     workMode: workModeOf(`${j.meta} ${j.description}`),
@@ -58,5 +58,6 @@ export function parseNable(item: RawItem): NormalizedJob | null {
     applyUrl: url,
     sourceUrl: url,
     rawId: j.slug,
+    description: j.description,
   };
 }

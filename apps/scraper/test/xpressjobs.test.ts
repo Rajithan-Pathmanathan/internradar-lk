@@ -17,7 +17,7 @@ test("parseXpressJobs maps a list item to NormalizedJob", () => {
   assert.equal(job.closingDate, "2026-12-30");
   assert.equal(job.postedDate, null);
   assert.equal(job.workMode, "OnSite"); // remote=false
-  assert.equal(job.category, "CloudDevOps");
+  assert.equal(job.category, "SysAdmin"); // title is "Linux Systems Administrator (DevOps)": sysadmin words outweigh one "devops"
   assert.equal(job.roleType, "Excluded");
   assert.equal(job.applyUrl, "https://xpress.jobs/jobs/view/364119");
   assert.equal(job.rawId, "364119");
