@@ -11,7 +11,8 @@
     "db:migrate": "pnpm --filter @internradar/db exec prisma migrate dev",
     "db:studio": "pnpm --filter @internradar/db exec prisma studio",
     "db:generate": "pnpm --filter @internradar/db exec prisma generate",
-    "db:smoke": "tsx --env-file=.env packages/db/smoke.ts",
+    "db:seed": "tsx --env-file=.env packages/db/seed.ts",
+    "db:smoke":"tsx --env-file=.env packages/db/smoke.ts",
     "typecheck": "tsc -p packages/db"
   },
   "devDependencies": {
