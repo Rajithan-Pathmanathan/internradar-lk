@@ -1,0 +1,7 @@
+**/node_modules
+packages/db/src/generated
+.git
+.env
+cache
+logs
+backups
