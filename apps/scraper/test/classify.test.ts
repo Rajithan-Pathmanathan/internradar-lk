@@ -92,6 +92,10 @@ const LOCATIONS: [string, boolean][] = [
   ["", true],
   ["Sysco LABS - Sri Lanka", true],
   ["Virtual, LKA, Sri Lanka", true],
+  ["Gampaha", true], // district → kept (owner decision)
+  ["Gampaha, Western Province", true],
+  ["Western Province, Sri Lanka", true],
+  ["Kalutara, Western Province", false],
   ["Kandy", false],
   ["Panadura", false],
   ["Galle", false],

@@ -36,8 +36,10 @@ const MIN_SCORE = 2; // below this the job is "Other"
 
 // ── Location scope (CLAUDE.md suburb list; Colombo 01–15 neighbourhood names count as Colombo) ───
 const IN_SCOPE = /\bcolombo\b|\bcol ?\d{1,2}\b|\bdehiwala\b|\bmount lavinia\b|\bmt\.? lavinia\b|\brajagiriya\b|\bbattaramulla\b|\bnugegoda\b|\bmalabe\b|\bkotte\b|\bja[- ]?ela\b|\bnegombo\b|\bmoratuwa\b|\bkelaniya\b|\bwattala\b|\bkollupitiya\b|\bbambalapitiya\b|\bwellawatte\b|\bborella\b|\bmaradana\b|\bpettah\b|\bslave island\b|\bnarahenpita\b|\bkirulapone\b|\bthimbirigasyaya\b|\bmattakkuliya\b|\bkotahena\b|\bgrandpass\b|\bdematagoda\b|\bmodara\b|\bmutwal\b|\bcinnamon gardens\b/i;
-/** Location text that names no town: keep the job and let the owner decide. */
-const NO_PLACE = /^(sri[ -]?lanka|lka?|island[- ]?wide|anywhere|any|multiple|various|virtual|not specified|n\/a|-)?$/i;
+/** Location text that names no (single) town: keep the job and let the owner decide. */
+// Owner decision 2026-12-16: district-only "Gampaha" (and "Western Province") counts as unknown → keep;
+// the district holds Wattala, Ja-Ela, Negombo and Kelaniya. Kalutara-district places stay out.
+const NO_PLACE = /^(sri[ -]?lanka|lka?|island[- ]?wide|anywhere|any|multiple|various|virtual|not specified|n\/a|-|gampaha( district)?|western province)?$/i;
 
 const REMOTE_LOCATION = /^\s*(remote|work from home|wfh)\b/i;
 

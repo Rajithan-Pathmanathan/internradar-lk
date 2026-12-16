@@ -138,7 +138,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 1 | Source recon → `docs/sources.md` + seed `sources` table | ✅ done |
 | 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
 | 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
-| 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ built 2026-12-16 — awaiting owner review of the 30-job sample + Gampaha decision |
+| 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ done 2026-12-16 (Gampaha kept per owner) — next: Phase 5 |
 | 5 | Deduplication + change detection | ⬜ |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
 | 7 | Dashboard (Next.js) | ⬜ |
@@ -702,5 +702,6 @@ Add one entry per work session (newest at the bottom).
   - `pnpm scrape --reparse` re-classifies everything stored, **no network**. `pnpm audit:dropped` lists
     intern/trainee postings the rules drop, with the reason — run it after changing rules.
   - Result: 1452 → 366 jobs (53 Intern, 14 Trainee, 299 Excluded). 170 tests.
-  - Open question for the owner: district-only "Gampaha" (contains Wattala/Ja-Ela/Negombo/Kelaniya) is
-    dropped today; a few network/security internships are lost that way.
+  - Owner decision: district-only "Gampaha" / "Western Province" locations are **kept** (the district holds
+    Wattala, Ja-Ela, Negombo, Kelaniya). Kalutara district stays out. After re-parse: 372 jobs (56 Intern,
+    14 Trainee, 302 Excluded), 174 tests.
