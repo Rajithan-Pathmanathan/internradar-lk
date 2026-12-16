@@ -1,0 +1,40 @@
+{
+  "captured": "2026-12-16",
+  "payload": {
+    "jobPostingInfo": {
+      "id": "06338077f18d10025a836fc803bb0000",
+      "title": "Intern - Quality Engineering",
+      "jobDescription": "<div><div><div><div><div><div><div><h1><b>JOB DESCRIPTION</b></h1></div></div></div></div></div></div></div><p><b><span style=\"font-size:inherit\">Intern - Quality Engineering</span></b><span style=\"font-size:inherit\">  </span></p><p><span style=\"color:#494949\"><br /></span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\">The Big Picture</span></b><span style=\"font-size:inherit\">  </span></p><p><span style=\"color:#494949\"><br /></span></p><p style=\"color:!important\"><span style=\"font-size:inherit\">Sysco LABS is the Global In-House Center of Sysco Corporation (NYSE: SYY), the world’s largest foodservice company. Sysco ranks 56th in the Fortune 500 list and is the global leader in the trillion-dollar foodservice industry.  </span></p><p style=\"color:!important\"><span style=\"font-size:inherit\"> </span></p><p style=\"color:!important\"><span style=\"font-size:inherit\">Sysco employs over 75,000 associates, has 337 smart distribution facilities worldwide and over 14,000 IoT-enabled trucks serving 730,000 customer locations. For fiscal year 2025 that ended June 29, 2025, the company generated sales of more than $81.4 billion.  </span></p><p style=\"color:!important\"><span style=\"font-size:inherit\"> </span></p><p style=\"color:!important\"><span style=\"font-size:inherit\">Sysco LABS Sri Lanka delivers the technology that powers Sysco’s end-to-end operations. Sysco LABS’ enterprise technology is present in the end-to-end foodservice journey, enabling the sourcing of food products, merchandising, storage and warehouse operations, order placement and pricing algorithms, the delivery of food and supplies to Sysco’s global network and the in-restaurant dining experience of the end-customer.  </span></p><p style=\"color:!important\"><span style=\"font-size:inherit\"> </span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\">The Opportunity</span></b><span style=\"font-size:inherit\">  </span></p><br /><p style=\"color:!important\"><span style=\"font-size:inherit\">We are currently on the lookout for an </span><b><span style=\"font-size:inherit\">Intern - Quality Engineering </span></b><span style=\"font-size:inherit\">to join our team. The ideal candidate will gain hands-on experience in software testing across various types of applications and services and exposure to real-world project work and cross-functional collaboration. It’s also an opportunity to learn automation and testing tools under the guidance of experienced engineers which developing the professional skills essential for a career in Software Quality Engineering  </span></p><p><span style=\"color:#494949\"><br /></span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\">Responsibilities:</span></b><span style=\"font-size:inherit\">  </span></p><p><span style=\"color:#494949\"><br /></span></p><ul><li><span style=\"font-size:inherit\">Test Case Design &amp; Execution: Assisting in creating, maintaining, and executing test cases, and scripts based on system requirements and design specifications; Supporting functional, exploratory, usability, and regression testing efforts  </span></li></ul><ul><li><span style=\"font-size:inherit\">Defect Management: Identifying and documenting bugs clearly during testing activities, collaborating with developers and QA team members to ensure timely tracking and resolution of issues  </span></li></ul><ul><li><span style=\"font-size:inherit\">Participating in ongoing project work, including testing activities  </span></li></ul><ul><li><span style=\"font-size:inherit\">Automation Learning: Supporting automation efforts by identifying basic scenarios suitable for automation and learning to develop simple scripts under supervision  </span></li></ul><p><span style=\"color:#494949\"><br /></span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\">Requirements:</span></b><span style=\"font-size:inherit\">  </span></p><p><span style=\"color:#494949\"><br /></span></p><ul><li><span style=\"font-size:inherit\">Must be currently pursuing or have recently completed a Bachelor’s Degree in Information Technology, Computer Science, Software Engineering, or a related field  </span></li></ul><ul><li><span style=\"font-size:inherit\">Strong interest in software quality assurance, including manual and automation testing  </span></li></ul><ul><li><span style=\"font-size:inherit\">A basic understanding of software testing concepts, SDLC (Software Development Life Cycle), and defect management  </span></li></ul><ul><li><span style=\"font-size:inherit\">Exposure to or the willingness to learn tools such as Postman for API testing  </span></li></ul><ul><li><span style=\"font-size:inherit\">Familiarity with programming fundamentals (knowledge of Java or similar languages is a plus)  </span></li></ul><ul><li><span style=\"font-size:inherit\">Good written and verbal communication skills  </span></li></ul><ul><li><span style=\"font-size:inherit\">Enthusiastic team player with a proactive attitude and eagerness to learn in a fast-paced environment  </span></li></ul><p style=\"color:!important\"><span style=\"font-size:inherit\">  </span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\">Benefits: </span></b><span style=\"font-size:inherit\"> </span></p><p><span style=\"color:#494949\"><br /></span></p><ul><li><span style=\"font-size:inherit\">An attractive allowance  </span></li></ul><ul><li><span style=\"font-size:inherit\">Paid birthday leave  </span></li></ul><ul><li><span style=\"font-size:inherit\">Exposure to the corporate culture of a Fortune 100 company  </span></li></ul><ul><li><span style=\"font-size:inherit\">An opportunity to work with and learn from industry specialists, and develop professionally in your chosen field  </span></li></ul><ul><li><span style=\"font-size:inherit\">Opportunities to network and build lasting professional relationships  </span></li></ul><ul><li><span style=\"font-size:inherit\">A progressive culture that promotes work-life harmony and personal development  </span></li></ul><p style=\"color:!important\"><span style=\"font-size:inherit\">  </span></p><p style=\"color:!important\"><b><span style=\"font-size:inherit\"> Sysco LABS is an Equal Opportunity Employer. </span></b><span style=\"font-size:inherit\"> </span></p>",
+      "location": "Sysco LABS  -  Sri Lanka",
+      "startDate": "2026-12-15",
+      "timeType": "Full time",
+      "jobReqId": "R278178",
+      "jobPostingId": "Intern---Quality-Engineering_R278178",
+      "jobPostingSiteId": "syscocareers",
+      "country": {
+        "descriptor": "Sri Lanka",
+        "id": "db69e062446c11de98360015c5e6daf6"
+      },
+      "logoImage": {
+        "src": "/wday/cxs/sysco/syscocareers/sidebarimage/3dbf23beafeb10235918c89376450003",
+        "alt": "Sysco Global Logo"
+      },
+      "canApply": true,
+      "posted": true,
+      "includeResumeParsing": true,
+      "jobRequisitionLocation": {
+        "descriptor": "Sysco LABS  -  Sri Lanka",
+        "country": {
+          "descriptor": "Sri Lanka",
+          "id": "db69e062446c11de98360015c5e6daf6",
+          "alpha2Code": "LK"
+        }
+      },
+      "externalUrl": "https://wd5.myworkdaysite.com/recruiting/sysco/syscocareers/job/Sysco-LABS-----Sri-Lanka/Intern---Quality-Engineering_R278178"
+    },
+    "hiringOrganization": {
+      "name": "SL0588 Sysco Labs Technologies, Pvt. Ltd.",
+      "url": ""
+    }
+  }
+}

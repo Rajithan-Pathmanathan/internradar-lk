@@ -113,7 +113,20 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | `pnpm db:studio` | Open Prisma Studio (browser UI for tables), usually http://localhost:5555. |
 | `pnpm db:seed` | Upsert the 15 sources from Phase 1 recon (safe to re-run). |
 | `pnpm db:smoke` | Write/read/delete one row → proves DB + client work. |
-| `pnpm typecheck` | Type-check `packages/db` (extend when apps exist). |
+| `pnpm typecheck` | Type-check `packages/db` and `apps/scraper` (add new apps here). |
+| `pnpm scrape` | Run all enabled sources that have an adapter. `pnpm scrape --source "Sysco LABS"` runs one. |
+| `pnpm test` | Parser/rule tests from fixtures (no network, no DB). |
+
+### Phase 2 discoveries
+- Postgres columns are camelCase (`"roleType"`, `"itemsFound"`); only table names are snake_case.
+  In psql, quote them. PowerShell 5.1 strips `"` when calling native tools, so run SQL through
+  bash (`docker compose exec -T postgres psql -U internradar -d internradar <<'SQL' … SQL`) or Prisma Studio.
+- Hash only stable fields. Workday's `postedOn` ("Posted Today") and `similarJobs` change daily and
+  are dropped before hashing, otherwise every run marks every job "changed".
+- Workday list pages report `total` only at `offset=0` (later pages say 0); page size max 20.
+- `SCRAPER_USER_AGENT` in `.env` must hold the owner's real contact. Agents must not invent one;
+  if it is still the placeholder, override for a test run with
+  `$env:SCRAPER_USER_AGENT='InternRadarLK/0.1 (personal project)'` (`--env-file` never overrides an already-set variable).
 
 ---
 
@@ -122,9 +135,9 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Scaffold: monorepo, Postgres, Prisma schema, .env.example | ✅ done |
-| 1 | Source recon → `docs/sources.md` + seed `sources` table | 🟨 done, awaiting owner OK |
-| 2 | First scraper end to end (Sysco LABS via Workday JSON, proposed) | ⬜ next |
-| 3 | Remaining scrapers, one at a time | ⬜ |
+| 1 | Source recon → `docs/sources.md` + seed `sources` table | ✅ done |
+| 2 | First scraper end to end (Sysco LABS via Workday JSON) | 🟨 done, awaiting owner OK |
+| 3 | Remaining scrapers, one at a time (start: LSEG = one Workday config line) | ⬜ next |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ⬜ |
 | 5 | Deduplication + change detection | ⬜ |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
@@ -264,20 +277,20 @@ apps/scraper/
   package.json          # name @internradar/scraper, depends on "@internradar/db": "workspace:*"
   tsconfig.json         # extends ../../tsconfig.base.json
   src/
-    lib/http.ts         # politeFetch(url, init?) → Response
-    lib/robots.ts       # isAllowed(url) → boolean (cached per host per run)
-    lib/cache.ts        # saveRaw(source, key, body) → path under cache/yyyy-mm-dd/
-    lib/hash.ts         # sha256(text) → hex   (node:crypto)
-    sources/types.ts    # SourceAdapter + NormalizedJob types
-    sources/<first>.ts  # first adapter
-    sources/index.ts    # list of adapters: export const adapters = [first]
-    pipeline/normalize.ts
+    lib/http.ts         # politeFetch(url, opts) → body text. Includes the robots.txt check
+                        #   (robots-parser; RFC 9309: 4xx = allow all, 5xx = deny all) and Crawl-delay.
+    lib/cache.ts        # saveRaw(source, key, body) → cache/yyyy-mm-dd/<source>/; sha256(); colomboDate()
+    sources/types.ts    # SourceAdapter + RawItem + NormalizedJob types
+    sources/workday.ts  # workday(config) adapter + pure parseWorkday() — reused for LSEG
+    sources/index.ts    # list of adapters (one config entry per source)
+    pipeline/normalize.ts # htmlToText + TEMPORARY roleTypeOf/categoryOf/workModeOf (Phase 4 replaces)
     pipeline/run.ts     # entry point
-  test/fixtures/<first>.json
-  test/<first>.test.ts  # node:test, parses fixture, asserts fields
+  test/fixtures/sysco-workday-detail.json
+  test/workday.test.ts  # node:test, parses fixture, asserts fields
 ```
+(As built: robots lives inside `http.ts` and sha256 inside `cache.ts` — fewer files, no circular import.)
 Root scripts: `"scrape": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts"`,
-`"test": "node --test --import tsx \"apps/**/test/*.test.ts\""` (adjust glob if needed).
+`"test": "node --import tsx --test \"apps/scraper/test/*.test.ts\""`.
 
 **Contracts**
 ```ts
@@ -591,3 +604,12 @@ Add one entry per work session (newest at the bottom).
   search API gives page 1 only without login; Rooster's POST body still to capture.
   Gotcha: PowerShell 5.1 `Get-Content -Raw` mangles UTF-8 (→ becomes â†’) — edit docs with an
   editor, not PowerShell string replace. Next: Phase 2 with Sysco LABS.
+- **2026-12-16 — Phase 2 done, awaiting owner OK (Claude Code).** `apps/scraper` with
+  `politeFetch` (robots, UA, per-host queue, 3–5 s jitter / Crawl-delay, retries, 30 s timeout,
+  disk cache), Workday adapter configured for Sysco LABS, run pipeline with `scrape_runs` logging.
+  Run 1: 44 found / 44 new / 44 parsed → 31 jobs (same-title requisitions merge under the
+  temporary exact fingerprint; 44 `job_sources` kept). Run 2: 44 found / 0 new / 0 changed.
+  Measured request gaps 3.5–6.0 s. 7 Sysco internships incl. "Intern - Site Reliability Engineering".
+  Known gaps for later phases: merged jobs keep the last-parsed `postedDate`/`applyUrl` (Phase 5
+  should keep earliest postedDate and the per-source links); temporary rules mark most work modes
+  Unknown (Phase 4). Next: Phase 3, LSEG first.
