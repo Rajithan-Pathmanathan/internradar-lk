@@ -158,7 +158,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | Rooster.jobs | `sources/rooster.ts` | ✅ live-verified 2026-12-16 (191 jobs, 16 requests) |
 | WSO2 / Choreo Labs | `sources/wso2.ts` | ⛔ disabled 2026-12-16 — Cloudflare challenge to our client (no bypass); covered via intern.lk |
 | MillenniumIT ESP | `sources/mitesp.ts` | ✅ live-verified 2026-12-16 (42 jobs, 3 internships, 2 requests) |
-| N-able, NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; N-able next — probe with Node fetch first) |
+| N-able | `sources/nable.ts` | ✅ live-verified 2026-12-16 (11 jobs, 1 request) |
+| NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; NCINGA next — probe with Node fetch first) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -663,3 +664,5 @@ Add one entry per work session (newest at the bottom).
   some sites treat them differently. Next: MillenniumIT ESP.
 - **2026-12-16 — MillenniumIT ESP done (Claude Code).** Manatal page, 2 pages, 42 jobs incl. 2 cyber
   security internships. Next: N-able.
+- **2026-12-16 — N-able done (Claude Code).** One page, 11 jobs, descriptions kept for work-mode words.
+  Next: NCINGA.

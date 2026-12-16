@@ -207,6 +207,10 @@ bots, while its HTML career host does not — always check the exact host you wi
 - Method: **Cheerio** — one page `https://www.n-able.biz/careers/` lists all openings
   (11 on 2026-12-16) as sections with anchors `#job-<slug>` → rawId = slug.
 - Apply: a form on the same page (`#apply`). applyUrl = careers page + anchor.
+- **Built (Phase 3):** Node fetch 200. Each opening is `div.job[data-slug]`: `h3` title, `.meta` (sometimes
+  "Colombo Sri-Lanka", else empty → "Colombo, Sri Lanka"), full description in `<template class="job-body">`
+  (used for hybrid/on-site words). 1 request, 11 jobs on 2026-12-16 (SOC/security heavy, all senior →
+  Excluded today), re-run 0 new.
 
 ### IFS
 - `www.ifs.com` shows a **Vercel Security Checkpoint** to non-browser clients (HTTP 429) and
