@@ -138,7 +138,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 1 | Source recon → `docs/sources.md` + seed `sources` table | ✅ done |
 | 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
 | 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
-| 4 | Classifier (role type, category, location, work mode, dates, skills) | ⬜ |
+| 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ built 2026-12-16 — awaiting owner review of the 30-job sample + Gampaha decision |
 | 5 | Deduplication + change detection | ⬜ |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
 | 7 | Dashboard (Next.js) | ⬜ |
@@ -687,3 +687,20 @@ Add one entry per work session (newest at the bottom).
   (Rooster class/subclass, MillenniumIT department, intern.lk category, ITPro category page).
   Inputs for Phase 5 (dedupe): company aliases (Choreo Labs→WSO2, "Sysco LABS Technologies (Pvt) Ltd"→
   Sysco LABS, Dialog Axiata PLC→Dialog Axiata), and closingDate may be null on one side.
+- **2026-12-16 — Phase 4 classifier (Claude Code).**
+  - `pipeline/classify.ts`: all keyword lists at the top. Role: intern/industrial training/undergraduate
+    → Intern; trainee/apprentice → Trainee unless "graduate"; else Excluded. Category: points — each
+    distinct domain term in the title = 3 (generic "IT"/"ICT"/"information technology" = 2), description
+    adds ≤2, non-domain title words (software, QA, HR, project, management …) = 2 each and win ties;
+    < 2 → Other. Location: CLAUDE.md list + Colombo neighbourhood names; text naming no town ("Sri
+    Lanka", "Island-wide", "") is kept; an in-scope town in the **title** also counts (XpressJobs gives only
+    the district). Work mode: location "Remote" → Remote. Skills: fixed list, merged with source skills.
+  - `classify(job)` runs after every `parse()`: Remote / out-of-area / Other → **no Job row** (raw listing
+    kept); Excluded roles are stored. Orphaned jobs are deleted unless tracked.
+  - `lib/dates.ts` `parseDate()` (day/month/year, "Tue Dec 29 2026", "12th December", relative) — TopJobs
+    and Dialog use it.
+  - `pnpm scrape --reparse` re-classifies everything stored, **no network**. `pnpm audit:dropped` lists
+    intern/trainee postings the rules drop, with the reason — run it after changing rules.
+  - Result: 1452 → 366 jobs (53 Intern, 14 Trainee, 299 Excluded). 170 tests.
+  - Open question for the owner: district-only "Gampaha" (contains Wattala/Ja-Ela/Negombo/Kelaniya) is
+    dropped today; a few network/security internships are lost that way.
