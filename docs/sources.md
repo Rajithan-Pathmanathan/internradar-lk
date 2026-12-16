@@ -12,7 +12,7 @@ Difficulty: 1 = clean public JSON … 5 = hard / not possible.
 |---|---|---|---|---|---|---|
 | 1 | Sysco LABS | Company | JSON (Workday CXS) | wd5.myworkdaysite.com | 1 | ✅ **recommended for Phase 2** |
 | 2 | LSEG | Company | JSON (Workday CXS) | lseg.wd3.myworkdayjobs.com | 2 | ✅ (same adapter; rate-limits — see below) |
-| 3 | intern.lk | Portal | JSON (search API, page 1 only) + RSS | intern.lk | 1 | ✅ |
+| 3 | intern.lk | Portal | JSON (search API, page 1 only, 13 searches) | intern.lk | 1 | ✅ |
 | 4 | XpressJobs | Portal | JSON (`/api/jobs/searchJobs`) | xpress.jobs | 1 | ✅ |
 | 5 | Pearson | Company | JSON (`/api/v1/solr/search`) | pearson.jobs | 1 | ✅ |
 | 6 | Rooster.jobs | Portal | JSON (POST, body to capture) | api.rooster.jobs | 2 | ✅ |
@@ -92,10 +92,18 @@ bots, while its HTML career host does not — always check the exact host you wi
   `/api/companies/`, `/api/taxonomy`; disallows other `/api/`, `/admin`, `/settings`, `/out`.
 - Method: **JSON**
   - `POST https://intern.lk/api/search/jobs` body `{"q":"devops"}` → `{items[20], page, total, has_more}`.
-  - **Page 2+ returns `sign_in_required`** → we only take page 1 (no login, per rules). So run
-    several narrow queries: `devops`, `cloud`, `security`, `soc`, `system administrator`,
-    `network`, `sre`, `intern it` …
-  - Plus RSS `GET https://intern.lk/api/public/jobs.rss` (200 newest jobs, all fields).
+  - **Page 2+ returns `sign_in_required`** → we only take page 1 (no login, per rules).
+  - Body keys the site itself sends (captured 2026-12-16): `{"internships_only":true,"sort":"newest","page":1}`
+    and `q` for keywords. The API **ignores** `category`, `categories`, `field`, `category_slug`, `district`
+    (tested) — no server-side IT/Colombo filter exists.
+  - **Built (Phase 3):** 13 searches per run, newest first: `{internships_only:true}` + `q` =
+    devops, cloud, security, cyber, soc, network, system administrator, sre, linux, infrastructure,
+    it support, it intern → 196 unique jobs on 2026-12-16 (22 IT internships), re-run 0 new.
+  - RSS `GET https://intern.lk/api/public/jobs.rss` (200 newest, all fields) is **not used**: its items
+    have a different, poorer shape than search items, which would flip the content hash of the same job.
+- Role type: title rules first; if the title says nothing, `employment_type` internship /
+  industrial_training → Intern, trainee / management_trainee → Trainee, graduate_trainee → Excluded.
+- Payload = whitelist of stable fields (`days_left`, `applicants` dropped).
 - Fields (search API): `id` (rawId, UUID), `slug`, `title`, `company.name`, `category`,
   `employment_type`, **`work_mode`** (onsite/hybrid/remote), `location`, **`closes_on`** (ISO),
   `published_at`, **`skills[]`**, `apply_mode`. Job page `https://intern.lk/jobs/<slug>`.
