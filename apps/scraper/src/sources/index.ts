@@ -9,6 +9,7 @@ import { nable } from "./nable.ts";
 import { ncinga } from "./ncinga.ts";
 import { pearson } from "./pearson.ts";
 import { rooster } from "./rooster.ts";
+import { topjobs } from "./topjobs.ts";
 import { workday } from "./workday.ts";
 import { wso2 } from "./wso2.ts";
 import { xpressjobs } from "./xpressjobs.ts";
@@ -43,4 +44,5 @@ export const adapters: SourceAdapter[] = [
   ifs,
   itpro,
   dialog,
+  topjobs,
 ];
