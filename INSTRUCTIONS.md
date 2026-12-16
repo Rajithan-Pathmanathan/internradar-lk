@@ -162,7 +162,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | NCINGA (`ncinga.net`) | `sources/ncinga.ts` | ✅ live-verified 2026-12-16 (4 jobs, 2 internships, 5 requests) |
 | IFS | `sources/ifs.ts` | ✅ live-verified 2026-12-16 (24 Colombo jobs, 1 request) |
 | ITPro.lk | `sources/itpro.ts` | ✅ live-verified 2026-12-16 (145 jobs, 4 requests, 10 s gaps) |
-| Dialog, TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
+| Dialog Axiata | `sources/dialog.ts` | ✅ live-verified 2026-12-16 (31 vacancies, 7 internships, 2 requests) |
+| TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -677,3 +678,4 @@ Add one entry per work session (newest at the bottom).
   tooltip. User asked to finish the remaining sources without per-source approvals.
 - **2026-12-16 — ITPro.lk done (Claude Code).** Page 1 of 4 categories; `politeFetch` got a
   `minGapMs` option (also applied to the robots.txt request) for sites that want >5 s gaps.
+- **2026-12-16 — Dialog done (Claude Code).** MiHCM portal, closing dates, "Interns" company group.

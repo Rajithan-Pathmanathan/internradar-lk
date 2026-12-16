@@ -240,6 +240,11 @@ bots, while its HTML career host does not — always check the exact host you wi
 - Method: **Cheerio** — vacancies are in the HTML ("No of Vacancy : N" blocks). 167 KB page.
 - Gotchas: the `q=` token may change — read the current portal link from `dialog.lk/careers`
   at the start of each run instead of hard-coding it.
+- **Built (Phase 3):** 2 requests (dialog.lk/careers → portal link → portal). `.hcm-jpp-job[data-rrf-code]`:
+  `.hcm-jpp-name`, `.hcm-jpp-company` ("Dialog Axiata PLC" or "Interns" → Intern), `.hcm-jpp-location`
+  (head-office building/floor → "Colombo (…)"), closing date dd/mm/yyyy, full description in hidden
+  `#hcm-jpp-description`. applyUrl = portal URL + `#vacant-<code>`; the token-bearing URL is left out of
+  the hashed payload. 31 vacancies on 2026-12-16 (7 internships, 3 DevOps), re-run 0 new.
 
 ### Virtusa ⛔ SKIPPED
 - `www.virtusa.com` (Akamai) returns **403 Access Denied** to non-browser clients, even for
