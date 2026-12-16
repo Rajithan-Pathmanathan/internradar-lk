@@ -1,4 +1,5 @@
 import type { SourceAdapter } from "./types.ts";
+import { dialog } from "./dialog.ts";
 import { ifs } from "./ifs.ts";
 import { ikman } from "./ikman.ts";
 import { itpro } from "./itpro.ts";
@@ -41,4 +42,5 @@ export const adapters: SourceAdapter[] = [
   ncinga,
   ifs,
   itpro,
+  dialog,
 ];
