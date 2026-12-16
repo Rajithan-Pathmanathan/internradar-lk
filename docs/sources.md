@@ -76,7 +76,12 @@ bots, while its HTML career host does not — always check the exact host you wi
   ≥10 s between requests, never request URLs with `?`.
 - Method: **Cheerio** (server-rendered).
 - Job link: `https://itpro.lk/job/<id>/<slug>/` → `rawId` = `<id>`.
-- Pagination: `/jobs/page/2/` returns 404 → category pages seem to show all; confirm in Phase 3.
+- Pagination: `/jobs/page/2/` returns 404; real paging is `?p=N` (e.g. internship: 231 jobs, 50 per page)
+  → we don't request `?` URLs, so **page 1 (newest 50) only**. Daily runs catch new posts.
+- **Built (Phase 3):** categories `internship`, `devops-cloud`, `hardware-networking`,
+  `information-technology` → 4 requests, ≥10 s apart (`politeFetch` option `minGapMs`). Cards
+  `article.job-card[id]`: `.jc-title`, `.jc-company`, "Location • Type", `time[datetime]` (posted).
+  145 unique jobs on 2026-12-16, re-run 0 new. Location "Remote" → workMode Remote.
 
 ### Rooster.jobs
 - Listing: `https://rooster.jobs/` (SPA; "1097 total jobs" on 2026-12-16). Job pages

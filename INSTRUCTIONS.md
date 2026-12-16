@@ -161,7 +161,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | N-able | `sources/nable.ts` | ✅ live-verified 2026-12-16 (11 jobs, 1 request) |
 | NCINGA (`ncinga.net`) | `sources/ncinga.ts` | ✅ live-verified 2026-12-16 (4 jobs, 2 internships, 5 requests) |
 | IFS | `sources/ifs.ts` | ✅ live-verified 2026-12-16 (24 Colombo jobs, 1 request) |
-| ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
+| ITPro.lk | `sources/itpro.ts` | ✅ live-verified 2026-12-16 (145 jobs, 4 requests, 10 s gaps) |
+| Dialog, TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -674,3 +675,5 @@ Add one entry per work session (newest at the bottom).
   Next: IFS.
 - **2026-12-16 — IFS done (Claude Code).** SmartRecruiters HTML `?location=Colombo`, work mode from card
   tooltip. User asked to finish the remaining sources without per-source approvals.
+- **2026-12-16 — ITPro.lk done (Claude Code).** Page 1 of 4 categories; `politeFetch` got a
+  `minGapMs` option (also applied to the robots.txt request) for sites that want >5 s gaps.
