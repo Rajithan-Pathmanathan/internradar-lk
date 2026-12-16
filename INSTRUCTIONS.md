@@ -102,6 +102,9 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | pnpm 11 blocks install scripts unless listed under `allowBuilds:` in `pnpm-workspace.yaml`. | Add new entries there (e.g. Playwright, sharp) when an install prints `ERR_PNPM_IGNORED_BUILDS`. |
 | TypeScript 7 (`tsc`), `tsx` runs TS directly (no build step in dev). Imports use explicit `.ts` extensions (`allowImportingTsExtensions`). | Fast, simple. |
 | Shared TS settings: `tsconfig.base.json`; each package `extends` it. | |
+| **Next.js 16.5** in `apps/web` (App Router, Turbopack, Tailwind 4, `cacheComponents` on). Its own docs are in `apps/web/node_modules/next/dist/docs/` — read them, APIs differ from older Next. | Scaffolded by `create-next-app`. |
+| Web loads the root `.env` in `apps/web/next.config.ts` (`process.loadEnvFile`, if the file exists). | Same single `.env` as everything else. |
+| Web pages read the DB inside `<Suspense>` and call `await connection()` first; reading `new Date()` or the DB while prerendering is a build error with cacheComponents. Server actions call `refresh()` after writing. | Next 16 Cache Components rules. |
 
 ### Root scripts (`package.json`)
 | Script | What it does |
@@ -113,7 +116,11 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | `pnpm db:studio` | Open Prisma Studio (browser UI for tables), usually http://localhost:5555. |
 | `pnpm db:seed` | Upsert the 15 sources from Phase 1 recon (safe to re-run). |
 | `pnpm db:smoke` | Write/read/delete one row → proves DB + client work. |
-| `pnpm typecheck` | Type-check `packages/db` and `apps/scraper` (add new apps here). |
+| `pnpm typecheck` | Type-check `packages/db`, `apps/scraper` and `apps/web` (web runs `next typegen` first). |
+| `pnpm web` | Dashboard dev server on http://127.0.0.1:3000 (bound to 127.0.0.1 only). |
+| `pnpm runs:last` | Latest scrape run per source. |
+| `pnpm audit:dropped` | Intern/trainee postings the classifier drops, with the reason. |
+| `pnpm dedupe:rebuild` | Rebuild all untracked jobs from stored raw listings (no network). |
 | `pnpm scrape` | Run all enabled sources that have an adapter. `pnpm scrape --source "Sysco LABS"` runs one. |
 | `pnpm test` | Parser/rule tests from fixtures (no network, no DB). |
 
@@ -141,7 +148,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ done 2026-12-16 (Gampaha kept per owner) — next: Phase 5 |
 | 5 | Deduplication + change detection | ✅ built 2026-12-16 — awaiting owner OK |
 | 6 | Scheduler on Oracle server + run logs | 🟡 built + tested locally 2026-12-16 — server setup by owner (docs/deploy.md) |
-| 7 | Dashboard (Next.js) | ⬜ |
+| 7 | Dashboard (Next.js) | ✅ built 2026-12-16 — awaiting owner OK |
 | 8 | Extras: Telegram, Google Tasks, LLM fallback | ⬜ |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
@@ -737,3 +744,18 @@ Add one entry per work session (newest at the bottom).
   - Server steps, cron (02:00 UTC scrape with `flock`, 01:30 UTC pg_dump kept 7 days) and update steps:
     **docs/deploy.md**. GitHub Actions backup deliberately not added (needs a private network to the DB).
   - Owner still to do: run docs/deploy.md on the Oracle server; Phase 6 is done when cron writes Success rows there.
+- **2026-12-16 — Phase 7 dashboard (Claude Code).**
+  - `apps/web` (`@internradar/web`, Next 16.5): `/` Interns, `/trainees`, `/tracked` (grouped by status),
+    `/jobs/[id]` (details, "seen on" sources, apply link, status + notes form). Server components query Prisma
+    directly; no API layer.
+  - Filters are URL params from a plain GET form: `q`, `category`, `workMode`, `company`, `status` (`New` =
+    untracked), `closing=7d`, `showExcluded=1`, `showClosed=1`. One filter function in `lib/filters.ts`
+    is used by the pages and by `/export/csv` + `/export/json` (export links carry the current params).
+    Enum display names in `lib/labels.ts`. Sorted by closing date, soonest first, no date last.
+  - Status: server action `app/actions.ts` upserts `user_tracking` (enum value checked), sets `appliedAt` the
+    first time a job becomes Applied; "Not tracked" deletes the row. CSV has a UTF-8 BOM (Excel) and
+    neutralises cells starting with = + - @ (formula injection).
+  - Dev and start bind to 127.0.0.1; pages send `noindex`. Never deploy publicly.
+  - Verified in the browser: filters (Cloud/DevOps + closing 7d = 2 jobs; + Hybrid = 0 today), marked
+    "DevOps Intern" Applied → shown in /tracked after reload → CSV/JSON export = the same 2 rows → reset
+    to untracked. `pnpm lint` and `pnpm build` pass.
