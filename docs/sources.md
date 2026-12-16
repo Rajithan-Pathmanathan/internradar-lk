@@ -83,9 +83,15 @@ bots, while its HTML career host does not — always check the exact host you wi
   `https://rooster.jobs/jobs/<id>`.
 - robots.txt: none on `rooster.jobs` or `api.rooster.jobs` (404) → no restrictions.
   `talent.rooster.jobs` (sign-in area) allows all, but we never use sign-in areas.
-- Method: **JSON** — `POST https://api.rooster.jobs/jobSearch/jobs/search` (requires an integer
-  `limit`). **Exact request body still to capture** from DevTools → Network → Payload in Phase 3
-  (guessing bodies caused server 500s — don't guess).
+- Method: **JSON** — `POST https://api.rooster.jobs/jobSearch/jobs/search`, body captured from the
+  site 2026-12-16: `{"query":["devops"],"limit":20,"page":1,"filters":{"country":"Sri Lanka","jobTypes":["internship"]}}`
+  → `{status, message, body:{count, facets, data[]}}` (HTTP 201). Paging works without login.
+  `filters.jobTypes` must be an **array** (a string errors; `jobType`/`job_type` are ignored).
+- **Built (Phase 3):** internship filter (all pages, 48 jobs = 3 pages) + 13 keyword searches page 1
+  only (keyword search is fuzzy: 5 pages each gave 480 jobs, only 29 IT) → 16 requests, 191 jobs.
+- Fields: `id` (rawId), `title`, `description` (markdown), `company_name`, `subsidiary_company_name`
+  (used when set), `job_type`, `location`, `tags[]` (→ skills), `created_at`, `remote` (bool),
+  `class`/`subclass`. Dropped before hashing: `updated_at`, logos, salary. No closing date.
 - Fields seen in UI: title, company, category ("Information & Communication Technology >
   Engineering - Software"), job type, location ("Colombo, Sri Lanka"), posted date (dd/mm/yy), modality.
 

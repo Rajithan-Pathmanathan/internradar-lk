@@ -155,7 +155,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | XpressJobs | `sources/xpressjobs.ts` | ✅ live-verified 2026-12-16 (230 jobs) |
 | intern.lk | `sources/internlk.ts` | ✅ live-verified 2026-12-16 (196 jobs, 22 IT internships) |
 | Pearson | `sources/pearson.ts` | ✅ live-verified 2026-12-16 (7 jobs, 1 request) |
-| Rooster.jobs | — | ⬜ next (JSON; capture POST body by wrapping `window.fetch`, see intern.lk log entry) |
+| Rooster.jobs | `sources/rooster.ts` | ✅ live-verified 2026-12-16 (191 jobs, 16 requests) |
 | WSO2, MillenniumIT ESP, N-able, NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — add `cheerio` dependency with the first one) |
 | ikman.lk (IT and Network Industry) | — | ⬜ (embedded JSON in HTML; drop phone numbers) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
@@ -646,3 +646,9 @@ Add one entry per work session (newest at the bottom).
   Work mode from `other.WorkPlaceTypeCode`. Docker Desktop stopped by itself twice today — if
   `pnpm scrape` says "Can't reach database server", start Docker Desktop and `pnpm db:up`.
   Next: Rooster.jobs.
+- **2026-12-16 — extra sources from the user's list.** ikman.lk (IT and Network Industry, embedded
+  JSON) added; NCINGA re-enabled via `ncinga.net/careers-people/` (has an Intern – Cyber Security);
+  LinkedIn skipped (robots.txt `Disallow: /`). Seed now 16 sources (15 enabled).
+- **2026-12-16 — Rooster.jobs done (Claude Code).** Internship filter + 13 keyword searches (page 1).
+  Shared title rule now accepts plurals ("Interns", "Trainees"). Next: ikman.lk, then the Cheerio
+  group (add `cheerio` with the first one).
