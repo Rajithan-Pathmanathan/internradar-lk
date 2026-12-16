@@ -3,6 +3,7 @@ import { ikman } from "./ikman.ts";
 import { internlk } from "./internlk.ts";
 import { mitesp } from "./mitesp.ts";
 import { nable } from "./nable.ts";
+import { ncinga } from "./ncinga.ts";
 import { pearson } from "./pearson.ts";
 import { rooster } from "./rooster.ts";
 import { workday } from "./workday.ts";
@@ -35,4 +36,5 @@ export const adapters: SourceAdapter[] = [
   wso2,
   mitesp,
   nable,
+  ncinga,
 ];
