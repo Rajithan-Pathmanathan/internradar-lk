@@ -19,8 +19,8 @@ export function htmlToText(html: string): string {
 }
 
 export function roleTypeOf(title: string): RoleType {
-  if (/\bintern(ship)?\b/i.test(title)) return "Intern";
-  if (/\btrainee\b/i.test(title)) return "Trainee";
+  if (/\bintern(ship)?s?\b/i.test(title)) return "Intern";
+  if (/\btrainees?\b/i.test(title)) return "Trainee";
   return "Excluded";
 }
 
