@@ -1,4 +1,5 @@
 import type { SourceAdapter } from "./types.ts";
+import { ikman } from "./ikman.ts";
 import { internlk } from "./internlk.ts";
 import { pearson } from "./pearson.ts";
 import { rooster } from "./rooster.ts";
@@ -27,4 +28,5 @@ export const adapters: SourceAdapter[] = [
   internlk,
   pearson,
   rooster,
+  ikman,
 ];
