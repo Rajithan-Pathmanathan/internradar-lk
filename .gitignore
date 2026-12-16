@@ -5,3 +5,5 @@ dist/
 *.log
 cache/
 packages/db/src/generated/
+logs/
+backups/

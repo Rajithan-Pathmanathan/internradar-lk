@@ -9,7 +9,7 @@
 // One failing source never stops the others.
 import { parseArgs } from "node:util";
 import { prisma, type Prisma, type Source } from "@internradar/db";
-import { colomboDate, sha256 } from "../lib/cache.ts";
+import { colomboDate, pruneCache, sha256 } from "../lib/cache.ts";
 import { adapters } from "../sources/index.ts";
 import { classify } from "./classify.ts";
 import { findMatch, fingerprint, isOpen, mergeJob, type JobFields } from "./dedupe.ts";
@@ -32,6 +32,12 @@ if (args.rebuild) {
   console.log(JSON.stringify({ event: "rebuild", deletedJobs: count }));
 }
 
+if (!args.reparse && !args.rebuild) {
+  const pruned = await pruneCache(30);
+  if (pruned.length) console.log(JSON.stringify({ event: "cache-pruned", folders: pruned }));
+}
+
+let failedSources = 0;
 for (const source of sources) {
   const adapter = adapters.find((a) => a.name === source.name);
   if (!adapter) {
@@ -39,10 +45,12 @@ for (const source of sources) {
     continue;
   }
   if (args.reparse || args.rebuild) await reparseSource(source, adapter);
-  else await runSource(source, adapter);
+  else if (!(await runSource(source, adapter))) failedSources++;
 }
 await updateOpenClosed();
 await prisma.$disconnect();
+// Non-zero exit when a source failed, so cron.log / docker show it. Other sources still ran.
+if (failedSources) process.exitCode = 1;
 
 async function runSource(source: Source, adapter: SourceAdapter) {
   const run = await prisma.scrapeRun.create({ data: { sourceId: source.id } });
@@ -57,10 +65,12 @@ async function runSource(source: Source, adapter: SourceAdapter) {
     const parsed = await parsePending(source.id, adapter);
     await prisma.scrapeRun.update({ where: { id: run.id }, data: { ...counts, status: "Success", finishedAt: new Date() } });
     console.log(JSON.stringify({ event: "run", source: source.name, status: "Success", ...counts, ...parsed }));
+    return true;
   } catch (err) {
     const error = err instanceof Error ? err.stack ?? err.message : String(err);
     await prisma.scrapeRun.update({ where: { id: run.id }, data: { ...counts, status: "Failed", error, finishedAt: new Date() } });
     console.error(JSON.stringify({ event: "run", source: source.name, status: "Failed", ...counts, error }));
+    return false;
   }
 }
 

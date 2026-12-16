@@ -12,5 +12,22 @@
       interval: 5s
       retries: 10
 
+  # Daily pipeline. Under a profile so `pnpm db:up` starts only Postgres.
+  # Run once:  docker compose --profile scraper run --rm scraper   (extra args pass through, e.g. --reparse)
+  scraper:
+    build:
+      context: .
+      dockerfile: apps/scraper/Dockerfile
+    profiles: ["scraper"]
+    env_file: .env
+    environment:
+      # inside the compose network Postgres is "postgres:5432", not 127.0.0.1:5434
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+    volumes:
+      - ./cache:/app/cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
