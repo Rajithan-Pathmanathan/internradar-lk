@@ -157,7 +157,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | Pearson | `sources/pearson.ts` | ✅ live-verified 2026-12-16 (7 jobs, 1 request) |
 | Rooster.jobs | `sources/rooster.ts` | ✅ live-verified 2026-12-16 (191 jobs, 16 requests) |
 | WSO2, MillenniumIT ESP, N-able, NCINGA (`ncinga.net`), IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — add `cheerio` dependency with the first one) |
-| ikman.lk (IT and Network Industry) | — | ⬜ (embedded JSON in HTML; drop phone numbers) |
+| ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
 ---
@@ -652,3 +652,6 @@ Add one entry per work session (newest at the bottom).
 - **2026-12-16 — Rooster.jobs done (Claude Code).** Internship filter + 13 keyword searches (page 1).
   Shared title rule now accepts plurals ("Interns", "Trainees"). Next: ikman.lk, then the Cheerio
   group (add `cheerio` with the first one).
+- **2026-12-16 — ikman.lk done (Claude Code).** 4 category pages, JSON from `window.initialData`;
+  phone numbers never stored (test checks it). Few internships here — mostly technician/support.
+  Next: the Cheerio group (WSO2 first, add `cheerio`).

@@ -25,7 +25,7 @@ Difficulty: 1 = clean public JSON … 5 = hard / not possible.
 | 13 | TopJobs | Portal | Cheerio (JSP list) | www.topjobs.lk | 3 | ✅ (ads are often images) |
 | 14 | Virtusa | Company | — | www.virtusa.com | 5 | ⛔ **SKIPPED** — bot protection |
 | 15 | NCINGA | Company | Cheerio (WordPress careers page) | www.ncinga.net | 1 | ✅ (re-found 2026-12-16; was ⛔) |
-| 16 | ikman.lk | Portal | Embedded JSON in HTML (`window.initialData`) | ikman.lk | 2 | ✅ added 2026-12-16 |
+| 16 | ikman.lk | Portal | Embedded JSON in HTML (`window.initialData`) | ikman.lk | 2 | ✅ built 2026-12-16 |
 | 17 | LinkedIn Jobs | Portal | — | www.linkedin.com | 5 | ⛔ **SKIPPED** — robots.txt `Disallow: /` |
 
 Skipped companies are still covered indirectly: their postings usually appear on TopJobs,
@@ -236,6 +236,11 @@ bots, while its HTML career host does not — always check the exact host you wi
   location, category, `details.deadline`) and `paginationData.total`. No Playwright needed.
 - ⚠ Ads contain **phone numbers** (`details.apply_via.phone_numbers`) — whitelist fields and drop them.
 - Mostly technician / IT support / web roles; few internships. `timeStamp` ("6 minutes") is volatile.
+- **Built (Phase 3):** pages 1–4 (`?page=N`), dedupe by ad `id` (bumped ads repeat). Payload whitelist:
+  id, slug, title, company (`details`/`shopName`), location, category, `isJobAd.deadline` → closingDate.
+  No posted date or work mode in the list (left null / Unknown — ad pages would cost ~90 requests).
+  91 ads on 2026-12-16 (0 internships, 4 SysAdmin-type), re-run 0 new, 0 phone numbers stored.
+  Note: the raw HTML cache (`cache/`, gitignored, local only) still holds full pages.
 
 ### LinkedIn Jobs ⛔ SKIPPED
 - robots.txt `User-agent: *` → `Disallow: /` and states automated access needs LinkedIn's
