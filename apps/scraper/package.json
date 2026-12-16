@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@internradar/db": "workspace:*",
+    "cheerio": "^1.2.0",
     "robots-parser": "^3.1.2"
   }
 }

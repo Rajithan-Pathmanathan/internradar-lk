@@ -4,6 +4,7 @@ import { internlk } from "./internlk.ts";
 import { pearson } from "./pearson.ts";
 import { rooster } from "./rooster.ts";
 import { workday } from "./workday.ts";
+import { wso2 } from "./wso2.ts";
 import { xpressjobs } from "./xpressjobs.ts";
 
 // One entry per scraped source. `name` must match the `sources` table (pnpm db:seed).
@@ -29,4 +30,5 @@ export const adapters: SourceAdapter[] = [
   pearson,
   rooster,
   ikman,
+  wso2,
 ];
