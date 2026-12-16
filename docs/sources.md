@@ -1,0 +1,188 @@
+# Source recon (Phase 1)
+
+Checked on **2026-12-16** with User-Agent `InternRadarLK/0.1 (personal project)`, one request per
+page, ≥3 s apart, plus normal browsing with DevTools → Network. Re-check robots.txt before
+writing each scraper (Phase 3 step 1) — it can change.
+
+## Summary
+
+Difficulty: 1 = clean public JSON … 5 = hard / not possible.
+
+| # | Source | Kind | Method | Endpoint host | Difficulty | Status |
+|---|---|---|---|---|---|---|
+| 1 | Sysco LABS | Company | JSON (Workday CXS) | wd5.myworkdaysite.com | 1 | ✅ **recommended for Phase 2** |
+| 2 | LSEG | Company | JSON (Workday CXS) | lseg.wd3.myworkdayjobs.com | 1 | ✅ (same adapter as Sysco) |
+| 3 | intern.lk | Portal | JSON (search API, page 1 only) + RSS | intern.lk | 1 | ✅ |
+| 4 | XpressJobs | Portal | JSON (`/api/jobs/searchJobs`) | xpress.jobs | 1 | ✅ |
+| 5 | Pearson | Company | JSON (`/api/v1/solr/search`) | pearson.jobs | 1 | ✅ |
+| 6 | Rooster.jobs | Portal | JSON (POST, body to capture) | api.rooster.jobs | 2 | ✅ |
+| 7 | WSO2 / Choreo Labs | Company | Cheerio (HTML list) | choreolabs.com | 2 | ✅ |
+| 8 | MillenniumIT ESP | Company | Cheerio (Manatal career page) | www.careers-page.com | 2 | ✅ |
+| 9 | N-able (Sri Lanka) | Company | Cheerio (single careers page) | www.n-able.biz | 2 | ✅ |
+| 10 | IFS | Company | Cheerio (SmartRecruiters HTML) | careers.smartrecruiters.com | 2 | ✅ (API is robots-disallowed) |
+| 11 | ITPro.lk | Portal | Cheerio (category pages) | itpro.lk | 2 | ✅ (10 s delay, no `?` URLs) |
+| 12 | Dialog Axiata | Company | Cheerio (MiHCM portal HTML) | hcmcloud.dialog.lk | 3 | ✅ |
+| 13 | TopJobs | Portal | Cheerio (JSP list) | www.topjobs.lk | 3 | ✅ (ads are often images) |
+| 14 | Virtusa | Company | — | www.virtusa.com | 5 | ⛔ **SKIPPED** — bot protection |
+| 15 | NCINGA | Company | — | ncinga.com → buyogo.com | 5 | ⛔ **SKIPPED** — no careers page |
+
+Skipped companies are still covered indirectly: their postings usually appear on TopJobs,
+XpressJobs, intern.lk and Rooster.
+
+**Key lesson:** an ATS host has its **own** robots.txt. SmartRecruiters' API host disallows all
+bots, while its HTML career host does not — always check the exact host you will call.
+
+---
+
+## Job portals
+
+### TopJobs
+- Listing URL: `https://www.topjobs.lk/applicant/vacancybyfunctionalarea.jsp?FA=SDQ`
+  (FA=SDQ = "IT-Sware/DB/QA/Web/Graphics/GIS"; ~262 ad links on 2026-12-16). Also check the IT
+  hardware/networks/systems functional area code in Phase 3.
+- robots.txt: **none** (`/robots.txt` redirects to the home page) → no restrictions. Stay polite.
+- Method: **Cheerio** — server-rendered JSP.
+- Job link: `employer/JobAdvertismentServlet?rid=0&ac=…&jc=<jobCode>&ec=…` → `rawId` = `jc`.
+- Fields in list: title, company, closing date (verify), location sometimes.
+- Gotchas: many ads are **images** (title only from the list row; no text body). URLs contain
+  `jsessionid` — strip it. Old Java site: expect odd HTML; parse defensively.
+
+### XpressJobs
+- Listing: React SPA; data from a public JSON API.
+- robots.txt: `User-agent: * / Disallow:` (empty) → everything allowed.
+- Method: **JSON**
+  - `GET https://xpress.jobs/api/jobs/searchJobs?page=1&pageSize=20&keyword=&locations=&sectors=30&jobTypes=&careerLevels=&sortBy=SortedCreateDate+DESC&byCVLess=false&byWalkIn=false`
+  - Sectors (`GET /api/jobs/allSectors`): **27 = Internship / Undergraduate**, **30 = IT-SWare / Internet**
+    (check for an IT hardware/networking sector id in Phase 3).
+  - Keyword search is loose ("intern" → 1033 records), so filter by sector, classify ourselves.
+- Pagination: `page` + `pageSize`; every item carries `recordCount` (total).
+- Fields: `jobId` (rawId), `jobTitle`, `organizationName`, `overview`, `expiryDateOnWebsite`
+  (closing date, ISO), `jobType`, `locations` (e.g. " Colombo, Western Province"), `remote` (bool).
+- Job page: `https://xpress.jobs/jobs/view/<jobId>` (confirm slug format in Phase 3).
+
+### ITPro.lk
+- Listing: `https://itpro.lk/jobs/` and category pages such as `/jobs/devops-cloud/`,
+  `/jobs/hardware-networking/` (also `/jobs/ai-and-data/`, `/jobs/fulltime/` …).
+- robots.txt: `*` disallows only `/_lib/ /_tpl/ /admin/ /config/ /uploads/private/`.
+  A `Crawl-delay: 10` and `Disallow: /*?` follow in the Twitterbot group — **we honour both anyway**:
+  ≥10 s between requests, never request URLs with `?`.
+- Method: **Cheerio** (server-rendered).
+- Job link: `https://itpro.lk/job/<id>/<slug>/` → `rawId` = `<id>`.
+- Pagination: `/jobs/page/2/` returns 404 → category pages seem to show all; confirm in Phase 3.
+
+### Rooster.jobs
+- Listing: `https://rooster.jobs/` (SPA; "1097 total jobs" on 2026-12-16). Job pages
+  `https://rooster.jobs/jobs/<id>`.
+- robots.txt: none on `rooster.jobs` or `api.rooster.jobs` (404) → no restrictions.
+  `talent.rooster.jobs` (sign-in area) allows all, but we never use sign-in areas.
+- Method: **JSON** — `POST https://api.rooster.jobs/jobSearch/jobs/search` (requires an integer
+  `limit`). **Exact request body still to capture** from DevTools → Network → Payload in Phase 3
+  (guessing bodies caused server 500s — don't guess).
+- Fields seen in UI: title, company, category ("Information & Communication Technology >
+  Engineering - Software"), job type, location ("Colombo, Sri Lanka"), posted date (dd/mm/yy), modality.
+
+### intern.lk
+- robots.txt for `*`: explicitly **allows** `/api/public/`, `/api/jobs/`, `/api/search/jobs`,
+  `/api/companies/`, `/api/taxonomy`; disallows other `/api/`, `/admin`, `/settings`, `/out`.
+- Method: **JSON**
+  - `POST https://intern.lk/api/search/jobs` body `{"q":"devops"}` → `{items[20], page, total, has_more}`.
+  - **Page 2+ returns `sign_in_required`** → we only take page 1 (no login, per rules). So run
+    several narrow queries: `devops`, `cloud`, `security`, `soc`, `system administrator`,
+    `network`, `sre`, `intern it` …
+  - Plus RSS `GET https://intern.lk/api/public/jobs.rss` (200 newest jobs, all fields).
+- Fields (search API): `id` (rawId, UUID), `slug`, `title`, `company.name`, `category`,
+  `employment_type`, **`work_mode`** (onsite/hybrid/remote), `location`, **`closes_on`** (ISO),
+  `published_at`, **`skills[]`**, `apply_mode`. Job page `https://intern.lk/jobs/<slug>`.
+- Gotchas: many listings are "sourced" from other sites (`company.sourced: true`), so expect
+  duplicates with TopJobs/XpressJobs → Phase 5 dedupe. Company can be "Confidential".
+
+---
+
+## Company career pages
+
+### Sysco LABS ⭐ (Phase 2 candidate)
+- syscolabs.lk is a SPA; its careers page links to Workday:
+  `https://wd5.myworkdaysite.com/recruiting/sysco/syscocareers/jobs?locations=b014cc62fe6601b8d666502cd5287f36`
+- robots.txt: `wd5.myworkdaysite.com/robots.txt` returns a 422 JSON error (no robots file) → no
+  restrictions. (`syscolabs.lk/robots.txt` also missing — SPA returns index.html.)
+- Method: **JSON (Workday CXS)**
+  - `POST https://wd5.myworkdaysite.com/wday/cxs/sysco/syscocareers/jobs`
+  - Body: `{"appliedFacets":{"locations":["b014cc62fe6601b8d666502cd5287f36"]},"limit":20,"offset":0,"searchText":""}`
+  - Response: `{total, jobPostings:[{title, externalPath, locationsText, postedOn, bulletFields:[reqId]}], facets}`
+  - 44 Sri Lanka postings on 2026-12-16, incl. "Intern - Quality Engineering".
+- Pagination: `offset` += `limit` until `offset >= total` (Workday max `limit` is 20).
+- rawId = requisition id in `bulletFields[0]` (e.g. `R278178`).
+- Detail: `GET https://wd5.myworkdaysite.com/wday/cxs/sysco/syscocareers<externalPath>` → full
+  description, `startDate`, time type, remote type (confirm field names in Phase 2).
+- Gotchas: `postedOn` is relative text ("Posted Today", "Posted 30+ Days Ago") → convert using run date.
+  Closing date usually absent.
+
+### LSEG
+- careers page `https://www.lseg.com/en/careers` links to `https://lseg.wd3.myworkdayjobs.com/Careers`.
+- robots.txt (`lseg.wd3.myworkdayjobs.com`): allows `/Careers/`, disallows only `/refreshFacet/`;
+  the `/wday/cxs/` API path is not disallowed.
+- Method: **JSON (Workday CXS)** — same adapter as Sysco LABS:
+  `POST https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/Careers/jobs` body
+  `{"appliedFacets":{},"limit":20,"offset":0,"searchText":"Colombo"}` → 23 results on 2026-12-16.
+  Better: find the Sri Lanka location facet id from `facets` and use it instead of searchText.
+- Also a `Graduate_Careers` site exists (graduate roles are excluded by our rules, but LSEG's
+  internships may be listed there — check in Phase 3).
+
+### Pearson
+- `https://pearson.jobs` (Nuxt site). robots.txt: disallows only `/*feed/` and `/*feeds/`.
+- Method: **JSON** — `GET https://pearson.jobs/api/v1/solr/search?location=Colombo&page=1&num_items=15`
+  (2 Colombo jobs on 2026-12-16, both Hybrid).
+- Job page: `https://pearson.jobs/colombo-lka/<slug>/<32-hex-id>/job/` → rawId = the hex id.
+- Apply happens on Oracle HCM (`hccz.fa.em3.oraclecloud.com`) — we only store the link.
+
+### WSO2 / Choreo Labs
+- `https://wso2.com/careers/` **redirects to `https://choreolabs.com/careers`** (rebrand).
+- robots.txt (choreolabs.com): Drupal defaults; `/careers` not disallowed.
+- Method: **Cheerio** — list links `/careers/<id>/<yyyy-mm>-<title-slug>-<country>`
+  e.g. `/careers/300/2026-10-associate-enterprise-architect-sri-lanka` → rawId = `<id>`,
+  country is in the slug (filter `sri-lanka`).
+- Canonical company name: keep "WSO2" (alias "Choreo Labs" → "WSO2" in Phase 5).
+
+### MillenniumIT ESP
+- Site moved: `millenniumitesp.com` → `https://www.mitesp.com`. Careers page links
+  "Explore Vacancies" to **Manatal**: `https://www.careers-page.com/mitesp`.
+- robots.txt: `careers-page.com/robots.txt` returns an HTML page (no robots file) → no restrictions.
+- Method: **Cheerio** — server-rendered list, links `/mitesp/job/<CODE>` (e.g. `93V8V46Y`) → rawId.
+  No XHR/JSON seen.
+
+### N-able (Sri Lanka) — `n-able.biz`
+- ⚠ Not the global N-able (`n-able.com`, iCIMS/Jibe): that one has **0 Sri Lanka jobs**.
+  The Sri Lankan systems integrator **N-able (Pvt) Ltd** is `https://www.n-able.biz` (security/SOC heavy).
+- robots.txt: Yoast default, `Disallow:` empty → all allowed.
+- Method: **Cheerio** — one page `https://www.n-able.biz/careers/` lists all openings
+  (11 on 2026-12-16) as sections with anchors `#job-<slug>` → rawId = slug.
+- Apply: a form on the same page (`#apply`). applyUrl = careers page + anchor.
+
+### IFS
+- `www.ifs.com` shows a **Vercel Security Checkpoint** to non-browser clients (HTTP 429) and
+  `jobs.ifs.com` returns 503 → do **not** scrape ifs.com.
+- IFS careers use **SmartRecruiters**, company id `IFS1`.
+  - ⛔ `api.smartrecruiters.com/robots.txt`: `User-agent: * Disallow: /` → **API not allowed**.
+  - ✅ `https://careers.smartrecruiters.com/IFS1` — plain HTML, lists job links
+    `https://jobs.smartrecruiters.com/IFS1/<id>-<slug>` and Colombo location filters;
+    the host has no robots file → allowed.
+- Method: **Cheerio** on the HTML career page (filter Colombo / Sri Lanka; check its pagination).
+- rawId = numeric posting id.
+
+### Dialog Axiata
+- `https://dialog.lk/careers` links to **MiHCM** portal:
+  `https://hcmcloud.dialog.lk/CareerPortal/Careers?q=bEopnWmcv9llMiBG3zygOw%3D%3D`
+- robots.txt: dialog.lk allows (Drupal defaults); `hcmcloud.dialog.lk/robots.txt` 404 → no restrictions.
+- Method: **Cheerio** — vacancies are in the HTML ("No of Vacancy : N" blocks). 167 KB page.
+- Gotchas: the `q=` token may change — read the current portal link from `dialog.lk/careers`
+  at the start of each run instead of hard-coding it.
+
+### Virtusa ⛔ SKIPPED
+- `www.virtusa.com` (Akamai) returns **403 Access Denied** to non-browser clients, even for
+  `/robots.txt`. Job search is Phenom (`/careers/job-search/global/en/...`).
+- Getting past it would mean disguising the scraper as a browser = bypassing bot protection,
+  which our rules forbid. Rely on portals. Revisit only if Virtusa publishes a public feed.
+
+### NCINGA ⛔ SKIPPED
+- `ncinga.com` redirects to `buyogo.com` (Buyogo Venture Studio). `buyogo.com/career` → 404.
+  robots.txt empty. No listings page exists today → nothing to scrape. Rely on portals.

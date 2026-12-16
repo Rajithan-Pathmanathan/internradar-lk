@@ -111,6 +111,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | `pnpm db:migrate` | `prisma migrate dev` — create + apply a migration after editing the schema (add `--name something`). |
 | `pnpm db:generate` | Regenerate the Prisma client (after clone or schema change). |
 | `pnpm db:studio` | Open Prisma Studio (browser UI for tables), usually http://localhost:5555. |
+| `pnpm db:seed` | Upsert the 15 sources from Phase 1 recon (safe to re-run). |
 | `pnpm db:smoke` | Write/read/delete one row → proves DB + client work. |
 | `pnpm typecheck` | Type-check `packages/db` (extend when apps exist). |
 
@@ -121,8 +122,8 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Scaffold: monorepo, Postgres, Prisma schema, .env.example | ✅ done |
-| 1 | Source recon → `docs/sources.md` + seed `sources` table | ⬜ next |
-| 2 | First scraper end to end (easiest JSON source) | ⬜ |
+| 1 | Source recon → `docs/sources.md` + seed `sources` table | 🟨 done, awaiting owner OK |
+| 2 | First scraper end to end (Sysco LABS via Workday JSON, proposed) | ⬜ next |
 | 3 | Remaining scrapers, one at a time | ⬜ |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ⬜ |
 | 5 | Deduplication + change detection | ⬜ |
@@ -237,7 +238,9 @@ Recon is manual browsing; do not write automated crawlers in this phase.
 
 ### Phase 2 — First scraper end to end
 
-**Goal:** one source (easiest JSON from Phase 1) flows all the way: fetch → `raw_listings` →
+**Goal:** one source — **Sysco LABS (Workday CXS JSON)**, picked in Phase 1: clean public JSON,
+no login, a Sri Lanka location facet, and it already lists interns. The same adapter then also
+covers LSEG (see `docs/sources.md`). It flows all the way: fetch → `raw_listings` →
 `jobs` + `job_sources`, with a `scrape_runs` row. Proves the whole pipeline before scaling.
 
 **Why:** the shared pieces (polite HTTP client, cache, run logging, upserts) are written once
@@ -579,3 +582,12 @@ Add one entry per work session (newest at the bottom).
   `@internradar/db` client with `PrismaPg` adapter, smoke test passes. Surprises: npm `latest`
   for `prisma` is an 8.0 RC (pinned 7.10.1); ports 5432/5433 busy; `localhost` → IPv6 fails,
   use `127.0.0.1`; pnpm 11 needs `allowBuilds`. Private GitHub repo created. Next: Phase 1.
+- **2026-12-16 — Phase 1 done, awaiting owner OK (Claude Code).** Recon of all 15 sources in
+  `docs/sources.md`; `sources` table seeded via `pnpm db:seed` (13 enabled, 2 skipped: Virtusa =
+  Akamai bot protection, NCINGA = domain now buyogo.com with no careers page). Findings:
+  wso2.com → choreolabs.com; MillenniumIT ESP → mitesp.com + Manatal; Sysco LABS and LSEG are
+  Workday JSON; IFS is SmartRecruiters (API host robots-disallows all bots, HTML career host is
+  fine); the N-able we want is the Sri Lankan `n-able.biz`, not global `n-able.com`; intern.lk
+  search API gives page 1 only without login; Rooster's POST body still to capture.
+  Gotcha: PowerShell 5.1 `Get-Content -Raw` mangles UTF-8 (→ becomes â†’) — edit docs with an
+  editor, not PowerShell string replace. Next: Phase 2 with Sysco LABS.
