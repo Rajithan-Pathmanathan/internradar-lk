@@ -194,6 +194,11 @@ bots, while its HTML career host does not — always check the exact host you wi
 - robots.txt: `careers-page.com/robots.txt` returns an HTML page (no robots file) → no restrictions.
 - Method: **Cheerio** — server-rendered list, links `/mitesp/job/<CODE>` (e.g. `93V8V46Y`) → rawId.
   No XHR/JSON seen.
+- **Built (Phase 3):** Node fetch gets 200 (no bot challenge). Cards `li.media`: `h5` title, map-marker
+  span = location (sometimes empty → "Sri Lanka"), building span = department. 25 per page, follow
+  `?page=N` links. 42 jobs / 2 requests on 2026-12-16, re-run 0 new. Internships: Intern - Cyber Security,
+  Intern - Cyber Security (SOC), Intern - Managed Services (title-only rules call the last one "Other";
+  Phase 4 could use the department — Managed Services = NOC/systems).
 
 ### N-able (Sri Lanka) — `n-able.biz`
 - ⚠ Not the global N-able (`n-able.com`, iCIMS/Jibe): that one has **0 Sri Lanka jobs**.
