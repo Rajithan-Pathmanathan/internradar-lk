@@ -18,6 +18,15 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  apps/scraper:
+    dependencies:
+      '@internradar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      robots-parser:
+        specifier: ^3.1.2
+        version: 3.1.2
+
   packages/db:
     dependencies:
       '@prisma/adapter-pg':
@@ -908,6 +917,10 @@ packages:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
 
+  robots-parser@3.1.2:
+    resolution: {integrity: sha512-smea6j7PZr2EACspuJLX6wlA1OfRSYcLjmMPiQOttvXaSjju8NLfi5xScYYM2tqz0011OUOYO+QDiLD1Z53UgA==}
+    engines: {node: '>=10.0.0'}
+
   robust-predicates@3.0.3:
     resolution: {integrity: sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==}
 
@@ -1780,6 +1793,8 @@ snapshots:
   ret@0.5.1: {}
 
   retry@0.12.0: {}
+
+  robots-parser@3.1.2: {}
 
   robust-predicates@3.0.3: {}
 
