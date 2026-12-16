@@ -1,4 +1,5 @@
 import type { SourceAdapter } from "./types.ts";
+import { ifs } from "./ifs.ts";
 import { ikman } from "./ikman.ts";
 import { internlk } from "./internlk.ts";
 import { mitesp } from "./mitesp.ts";
@@ -37,4 +38,5 @@ export const adapters: SourceAdapter[] = [
   mitesp,
   nable,
   ncinga,
+  ifs,
 ];
