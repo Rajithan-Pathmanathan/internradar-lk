@@ -1,5 +1,6 @@
 import type { SourceAdapter } from "./types.ts";
 import { internlk } from "./internlk.ts";
+import { pearson } from "./pearson.ts";
 import { workday } from "./workday.ts";
 import { xpressjobs } from "./xpressjobs.ts";
 
@@ -23,4 +24,5 @@ export const adapters: SourceAdapter[] = [
   }),
   xpressjobs,
   internlk,
+  pearson,
 ];
