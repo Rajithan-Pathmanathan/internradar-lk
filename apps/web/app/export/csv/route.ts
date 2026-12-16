@@ -4,8 +4,9 @@ import { CATEGORY, STATUS, WORK_MODE } from "@/lib/labels";
 
 const cell = (v: unknown) => {
   const s = v == null ? "" : String(v);
-  // quote everything; a leading = + - @ would run as a formula in Excel, so prefix it
-  return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+  // Quote everything. Scraped text is untrusted: a cell that starts (after any spaces/control chars)
+  // with = + - @ or a tab/CR could run as a formula in Excel, so prefix it with '
+  return `"${(/^[\s\x00-\x1f]*[=+\-@]|^[\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
 };
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
 
