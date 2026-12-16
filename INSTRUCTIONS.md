@@ -137,7 +137,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 0 | Scaffold: monorepo, Postgres, Prisma schema, .env.example | ✅ done |
 | 1 | Source recon → `docs/sources.md` + seed `sources` table | ✅ done |
 | 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
-| 3 | Remaining scrapers, one at a time — see per-source table below | 🟨 in progress |
+| 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ⬜ |
 | 5 | Deduplication + change detection | ⬜ |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
@@ -151,7 +151,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | Source | Adapter file | Status |
 |---|---|---|
 | Sysco LABS | `sources/workday.ts` | ✅ live-verified (Phase 2) |
-| LSEG | `sources/workday.ts` (config in `sources/index.ts`) | 🟨 built + unit-tested; live run blocked by HTTP 429 on 2026-12-16 → run once on a later day and check `itemsNew` then `0` |
+| LSEG | `sources/workday.ts` (config in `sources/index.ts`) | 🟨 built + unit-tested; live run blocked by HTTP 429 on 2026-12-16 (twice, morning + afternoon) → run once on a later day and check `itemsNew` then `0` |
 | XpressJobs | `sources/xpressjobs.ts` | ✅ live-verified 2026-12-16 (230 jobs) |
 | intern.lk | `sources/internlk.ts` | ✅ live-verified 2026-12-16 (196 jobs, 22 IT internships) |
 | Pearson | `sources/pearson.ts` | ✅ live-verified 2026-12-16 (7 jobs, 1 request) |
@@ -680,3 +680,10 @@ Add one entry per work session (newest at the bottom).
   `minGapMs` option (also applied to the robots.txt request) for sites that want >5 s gaps.
 - **2026-12-16 — Dialog done (Claude Code).** MiHCM portal, closing dates, "Interns" company group.
 - **2026-12-16 — TopJobs done (Claude Code).** FA=HNS + SDQ tables; dates parsed from "Tue Dec 29 2026".
+- **2026-12-16 — Phase 3 complete (Claude Code).** 13 enabled sources working, 64 tests. DB: 1452 jobs,
+  53 tagged IT + Intern/Trainee by the temporary rules. LSEG 429 again in the afternoon → try one run
+  tomorrow. Inputs for Phase 4 (classifier): titles like "Threat Hunter", "IT Intern", "Intern - Managed
+  Services" are missed by the title regexes; use department/category fields where sources give them
+  (Rooster class/subclass, MillenniumIT department, intern.lk category, ITPro category page).
+  Inputs for Phase 5 (dedupe): company aliases (Choreo Labs→WSO2, "Sysco LABS Technologies (Pvt) Ltd"→
+  Sysco LABS, Dialog Axiata PLC→Dialog Axiata), and closingDate may be null on one side.
