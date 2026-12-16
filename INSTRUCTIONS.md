@@ -140,7 +140,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ done 2026-12-16 (Gampaha kept per owner) — next: Phase 5 |
 | 5 | Deduplication + change detection | ✅ built 2026-12-16 — awaiting owner OK |
-| 6 | Scheduler on Oracle server + run logs | ⬜ |
+| 6 | Scheduler on Oracle server + run logs | 🟡 built + tested locally 2026-12-16 — server setup by owner (docs/deploy.md) |
 | 7 | Dashboard (Next.js) | ⬜ |
 | 8 | Extras: Telegram, Google Tasks, LLM fallback | ⬜ |
 
@@ -724,3 +724,16 @@ Add one entry per work session (newest at the bottom).
     no longer fetched since keyword searches became page-1-only; 3 ikman past closing). 186 tests.
   - Known: "Intern - Dialog Enterprise" is "Other" on Dialog's own page but CloudDevOps via intern.lk's
     category, so only the intern.lk copy is kept — a classifier question, not dedupe.
+- **2026-12-16 — Phase 6 built locally (Claude Code).**
+  - `apps/scraper/Dockerfile` (node:22-slim, multi-arch, runs as `node`; single stage because tsx runs TS
+    directly) + `docker-entrypoint.sh` (`prisma migrate deploy`, then the pipeline; extra args pass through).
+  - `docker-compose.yml` `scraper` service under `profiles: ["scraper"]`; DATABASE_URL points at
+    `postgres:5432` inside the compose network; `./cache` mounted. `prisma.config.ts` now treats `.env` as optional.
+  - `pnpm runs:last`: latest run per source (Colombo time, status, counts, first error line).
+  - Run start deletes `cache/<date>` folders older than 30 days (`pruneCache`, tested on a temp folder).
+  - Pipeline exits 1 if any source failed (others still run).
+  - Verified locally: image builds; container `--reparse` against Postgres OK (333 jobs, exit 0); seed and
+    runs:last work inside the container; pg_dump works.
+  - Server steps, cron (02:00 UTC scrape with `flock`, 01:30 UTC pg_dump kept 7 days) and update steps:
+    **docs/deploy.md**. GitHub Actions backup deliberately not added (needs a private network to the DB).
+  - Owner still to do: run docs/deploy.md on the Oracle server; Phase 6 is done when cron writes Success rows there.
