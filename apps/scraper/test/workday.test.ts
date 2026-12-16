@@ -22,6 +22,17 @@ test("parseWorkday maps a Sysco LABS posting to NormalizedJob", () => {
   assert.equal(job.sourceUrl, job.applyUrl);
 });
 
+test("parseWorkday reads LSEG closing date and extra Colombo location", async () => {
+  const lseg = JSON.parse(await readFile(new URL("./fixtures/lseg-workday-detail.json", import.meta.url), "utf8"));
+  const job = parseWorkday({ rawId: "R0126096", url: "x", payload: lseg.payload }, { name: "LSEG", company: "LSEG" });
+  assert.ok(job);
+  assert.equal(job.rawId, "R0126096");
+  assert.equal(job.closingDate, "2026-12-24"); // Workday endDate
+  assert.equal(job.postedDate, "2026-12-10");
+  assert.equal(job.location, "IND-Bangalore-A, RMZ Infinity, India; Colombo, Sri Lanka");
+  assert.equal(job.roleType, "Excluded"); // "Associate Manager"
+});
+
 test("parseWorkday returns null for an empty payload", () => {
   assert.equal(parseWorkday({ rawId: "x", url: "x", payload: {} }, cfg), null);
 });
