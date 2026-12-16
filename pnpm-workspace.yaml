@@ -8,3 +8,6 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
+  # Next.js optional native helpers: not needed (no image optimisation, default resolver)
+  sharp: false
+  unrs-resolver: false

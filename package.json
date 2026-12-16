@@ -15,10 +15,11 @@
     "db:smoke": "tsx --env-file=.env packages/db/smoke.ts",
     "scrape": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts",
     "test": "node --import tsx --test \"apps/scraper/test/*.test.ts\"",
-    "typecheck": "tsc -p packages/db && tsc -p apps/scraper",
+    "typecheck": "tsc -p packages/db && tsc -p apps/scraper && pnpm --filter @internradar/web typecheck",
     "audit:dropped": "tsx --env-file=.env apps/scraper/src/pipeline/audit.ts",
     "dedupe:rebuild": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts --rebuild",
-    "runs:last": "tsx --env-file=.env apps/scraper/src/pipeline/runs-last.ts"
+    "runs:last": "tsx --env-file=.env apps/scraper/src/pipeline/runs-last.ts",
+    "web": "pnpm --filter @internradar/web dev"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
