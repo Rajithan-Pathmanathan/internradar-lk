@@ -41,7 +41,9 @@ async function loadRobots(origin: string): Promise<Robots> {
 
 const queueByHost = new Map<string, Promise<unknown>>();
 const nextSlotByHost = new Map<string, number>();
+const slowdownByHost = new Map<string, number>(); // extra gap after the host said 429 (Too Many Requests)
 const randomGapMs = () => 3000 + Math.random() * 2000;
+const RETRY_WAIT_MS = [30_000, 60_000]; // used when the server sends no Retry-After header
 
 export type FetchOptions = { method?: "GET" | "POST"; headers?: Record<string, string>; body?: string; source?: string };
 
@@ -71,13 +73,18 @@ async function fetchNow(url: string, opts: FetchOptions): Promise<string> {
       headers: { "user-agent": userAgent(), accept: "application/json, text/html;q=0.9", ...opts.headers },
       signal: AbortSignal.timeout(30_000),
     });
-    nextSlotByHost.set(host, Date.now() + Math.max(randomGapMs(), robots.crawlDelayMs));
+    if (res.status === 429) {
+      // The host wants us slower: add 5 s, doubling up to 30 s, for the rest of this run.
+      slowdownByHost.set(host, Math.min(30_000, Math.max(5_000, (slowdownByHost.get(host) ?? 0) * 2)));
+    }
+    const gapMs = Math.max(randomGapMs() + (slowdownByHost.get(host) ?? 0), robots.crawlDelayMs);
+    nextSlotByHost.set(host, Date.now() + gapMs);
     console.log(JSON.stringify({ event: "http", at: new Date().toISOString(), method: opts.method ?? "GET", url, status: res.status }));
 
-    if ((res.status === 429 || res.status === 503) && attempt < 2) {
+    if ((res.status === 429 || res.status === 503) && attempt < RETRY_WAIT_MS.length) {
       const retryAfterS = Number(res.headers.get("retry-after"));
-      const waitMs = retryAfterS > 0 ? retryAfterS * 1000 : [5000, 15000][attempt];
-      nextSlotByHost.set(host, Date.now() + waitMs);
+      const waitMs = retryAfterS > 0 ? retryAfterS * 1000 : RETRY_WAIT_MS[attempt];
+      nextSlotByHost.set(host, Date.now() + Math.max(waitMs, gapMs));
       continue;
     }
     if (!res.ok) throw new HttpError(res.status, url);
