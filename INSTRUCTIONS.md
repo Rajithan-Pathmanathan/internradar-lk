@@ -136,8 +136,8 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 |---|---|---|
 | 0 | Scaffold: monorepo, Postgres, Prisma schema, .env.example | ✅ done |
 | 1 | Source recon → `docs/sources.md` + seed `sources` table | ✅ done |
-| 2 | First scraper end to end (Sysco LABS via Workday JSON) | 🟨 done, awaiting owner OK |
-| 3 | Remaining scrapers, one at a time (start: LSEG = one Workday config line) | ⬜ next |
+| 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
+| 3 | Remaining scrapers, one at a time — see per-source table below | 🟨 in progress |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ⬜ |
 | 5 | Deduplication + change detection | ⬜ |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
@@ -145,6 +145,19 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 8 | Extras: Telegram, Google Tasks, LLM fallback | ⬜ |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
+
+### Phase 3 per-source status (update after each source)
+
+| Source | Adapter file | Status |
+|---|---|---|
+| Sysco LABS | `sources/workday.ts` | ✅ live-verified (Phase 2) |
+| LSEG | `sources/workday.ts` (config in `sources/index.ts`) | 🟨 built + unit-tested; live run blocked by HTTP 429 on 2026-12-16 → run once on a later day and check `itemsNew` then `0` |
+| XpressJobs | `sources/xpressjobs.ts` | ✅ live-verified 2026-12-16 (230 jobs) |
+| intern.lk | — | ⬜ next (JSON) |
+| Pearson | — | ⬜ (JSON) |
+| Rooster.jobs | — | ⬜ (JSON; capture POST body in DevTools first) |
+| WSO2, MillenniumIT ESP, N-able, IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — add `cheerio` dependency with the first one) |
+| Virtusa, NCINGA | — | ⛔ skipped (see `docs/sources.md`) |
 
 ---
 
@@ -613,3 +626,12 @@ Add one entry per work session (newest at the bottom).
   Known gaps for later phases: merged jobs keep the last-parsed `postedDate`/`applyUrl` (Phase 5
   should keep earliest postedDate and the per-source links); temporary rules mark most work modes
   Unknown (Phase 4). Next: Phase 3, LSEG first.
+- **2026-12-16 — Phase 3 started (Claude Code).** Workday adapter now takes `sites: string[]`
+  (LSEG: Careers + Graduate_Careers, de-duplicated by jobReqId), maps `endDate` → `closingDate`
+  and appends `additionalLocations` to `location`. LSEG uses facet `locationCountry` = Sri Lanka.
+  LSEG's Workday rate-limits hard (429 with no Retry-After even after a 5-min rest), so
+  `politeFetch` now waits 30 s / 60 s on 429 and adds +5 s (doubling, max +30 s) per host for the
+  rest of the run. LSEG live run NOT yet verified. XpressJobs adapter done and verified (sectors
+  27/30/139, 230 jobs, re-run 0 new). Note: a run that fails skips the parse step, so its new raw
+  listings are parsed on the next successful run. Also: Docker Desktop does not auto-start after
+  a reboot — start it before `pnpm db:up`. Next: intern.lk.

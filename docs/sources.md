@@ -11,7 +11,7 @@ Difficulty: 1 = clean public JSON … 5 = hard / not possible.
 | # | Source | Kind | Method | Endpoint host | Difficulty | Status |
 |---|---|---|---|---|---|---|
 | 1 | Sysco LABS | Company | JSON (Workday CXS) | wd5.myworkdaysite.com | 1 | ✅ **recommended for Phase 2** |
-| 2 | LSEG | Company | JSON (Workday CXS) | lseg.wd3.myworkdayjobs.com | 1 | ✅ (same adapter as Sysco) |
+| 2 | LSEG | Company | JSON (Workday CXS) | lseg.wd3.myworkdayjobs.com | 2 | ✅ (same adapter; rate-limits — see below) |
 | 3 | intern.lk | Portal | JSON (search API, page 1 only) + RSS | intern.lk | 1 | ✅ |
 | 4 | XpressJobs | Portal | JSON (`/api/jobs/searchJobs`) | xpress.jobs | 1 | ✅ |
 | 5 | Pearson | Company | JSON (`/api/v1/solr/search`) | pearson.jobs | 1 | ✅ |
@@ -52,13 +52,19 @@ bots, while its HTML career host does not — always check the exact host you wi
 - robots.txt: `User-agent: * / Disallow:` (empty) → everything allowed.
 - Method: **JSON**
   - `GET https://xpress.jobs/api/jobs/searchJobs?page=1&pageSize=20&keyword=&locations=&sectors=30&jobTypes=&careerLevels=&sortBy=SortedCreateDate+DESC&byCVLess=false&byWalkIn=false`
-  - Sectors (`GET /api/jobs/allSectors`): **27 = Internship / Undergraduate**, **30 = IT-SWare / Internet**
-    (check for an IT hardware/networking sector id in Phase 3).
+  - Sectors (`GET /api/jobs/allSectors`): **27 = Internship / Undergraduate** (91 jobs),
+    **30 = IT-SWare / Internet** (114), **139 = IT-HWare / Networks / Systems** (71) — all three scraped
+    (built in Phase 3; 230 unique jobs on 2026-12-16, 15 requests, no detail calls needed).
   - Keyword search is loose ("intern" → 1033 records), so filter by sector, classify ourselves.
 - Pagination: `page` + `pageSize`; every item carries `recordCount` (total).
 - Fields: `jobId` (rawId), `jobTitle`, `organizationName`, `overview`, `expiryDateOnWebsite`
   (closing date, ISO), `jobType`, `locations` (e.g. " Colombo, Western Province"), `remote` (bool).
-- Job page: `https://xpress.jobs/jobs/view/<jobId>` (confirm slug format in Phase 3).
+- Job page: `https://xpress.jobs/jobs/view/<jobId>` — confirmed: the id alone works (the site adds a
+  `/<title-company-slug>` but it is optional).
+- No posting date in the list API (`createdDate` is null) → `postedDate = null`.
+- Work mode: title/overview words first ("| Hybrid"); else `remote=false` → On-site; `remote=true` with a
+  real place → Hybrid; `remote=true` with only "Work From Home / Hybrid, Remote Work" → Remote.
+- Payload = whitelist of stable fields (counters like `viewCount`, `expireDayCountDown`, `recordCount` dropped).
 
 ### ITPro.lk
 - Listing: `https://itpro.lk/jobs/` and category pages such as `/jobs/devops-cloud/`,
@@ -121,12 +127,22 @@ bots, while its HTML career host does not — always check the exact host you wi
 - careers page `https://www.lseg.com/en/careers` links to `https://lseg.wd3.myworkdayjobs.com/Careers`.
 - robots.txt (`lseg.wd3.myworkdayjobs.com`): allows `/Careers/`, disallows only `/refreshFacet/`;
   the `/wday/cxs/` API path is not disallowed.
-- Method: **JSON (Workday CXS)** — same adapter as Sysco LABS:
-  `POST https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/Careers/jobs` body
-  `{"appliedFacets":{},"limit":20,"offset":0,"searchText":"Colombo"}` → 23 results on 2026-12-16.
-  Better: find the Sri Lanka location facet id from `facets` and use it instead of searchText.
-- Also a `Graduate_Careers` site exists (graduate roles are excluded by our rules, but LSEG's
-  internships may be listed there — check in Phase 3).
+- Method: **JSON (Workday CXS)** — same adapter as Sysco LABS (built in Phase 3):
+  `POST https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/{site}/jobs` body
+  `{"appliedFacets":{"locationCountry":["db69e062446c11de98360015c5e6daf6"]},"limit":20,"offset":0,"searchText":""}`
+  - Facets are nested: `locationMainGroup` → `locationCountry` (Sri Lanka = `db69e062446c11de98360015c5e6daf6`,
+    23 jobs on 2026-12-16) and `primaryLocation` (three different "Colombo, Sri Lanka" office ids).
+    Read the inner `facetParameter` names; the outer group name is not accepted.
+  - Sites scraped: `Careers` (23 Sri Lanka) and `Graduate_Careers` (5 Sri Lanka) — interns may be on either.
+- Detail fields Sysco does not have: **`endDate` = closing date** (e.g. 2026-12-24) and
+  **`additionalLocations`** (e.g. a Bangalore job also open in "Colombo, Sri Lanka") — both parsed.
+- ⚠ **Rate limit:** this tenant returned HTTP 429 after ~3 detail requests at 3–5 s gaps, with no
+  `Retry-After` header (other Workday tenants did not). `politeFetch` now backs off 30 s / 60 s on 429 and
+  adds +5 s (doubling to +30 s) to every later request to that host for the rest of the run.
+  Don't run LSEG repeatedly in a short time.
+  On 2026-12-16 (after ~25 requests that day during recon/tests) even a 5-minute rest then a
+  30 s retry still got 429 on the first detail request → stopped for the day. **Status: adapter
+  built + unit-tested, live run not yet verified.** Next try: one run the following day.
 
 ### Pearson
 - `https://pearson.jobs` (Nuxt site). robots.txt: disallows only `/*feed/` and `/*feeds/`.
