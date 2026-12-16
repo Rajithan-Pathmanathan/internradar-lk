@@ -139,7 +139,7 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
 | 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ done 2026-12-16 (Gampaha kept per owner) — next: Phase 5 |
-| 5 | Deduplication + change detection | ⬜ |
+| 5 | Deduplication + change detection | ✅ built 2026-12-16 — awaiting owner OK |
 | 6 | Scheduler on Oracle server + run logs | ⬜ |
 | 7 | Dashboard (Next.js) | ⬜ |
 | 8 | Extras: Telegram, Google Tasks, LLM fallback | ⬜ |
@@ -705,3 +705,22 @@ Add one entry per work session (newest at the bottom).
   - Owner decision: district-only "Gampaha" / "Western Province" locations are **kept** (the district holds
     Wattala, Ja-Ela, Negombo, Kelaniya). Kalutara district stays out. After re-parse: 372 jobs (56 Intern,
     14 Trainee, 302 Excluded), 174 tests.
+- **2026-12-16 — Phase 5 dedupe + open/closed (Claude Code).**
+  - `pipeline/dedupe.ts` (pure, 12 tests): `normalizeCompany` (drops pvt/ltd/plc/technologies/… and
+    "(…)", alias map: Choreo Labs→WSO2, Dialog Axiata→Dialog, HCLTech→HCL), `normalizeTitle` (drops
+    "| Town" tails, "(1)" counters, noise words; intern/internship/interns → intern; **sorted words** so
+    "DevOps Intern" = "Intern - DevOps"), `fingerprint`, `similarity` (Dice bigrams), `findMatch`
+    (same company — word-prefix allowed, never "Confidential" — and title similarity ≥ 0.85; two known
+    closing dates more than 7 days apart = a new hiring round, no merge), `mergeJob`, `isOpen`.
+  - `run.ts saveJob`: exact fingerprint → else fuzzy match among active jobs → else new job. Merge: a
+    COMPANY source wins title/company/applyUrl; empty fields fill; earliest postedDate; skills union;
+    best roleType. A job fed by a single listing just takes that listing's new values on re-parse.
+    Job/JobSource firstSeenAt/lastSeenAt come from the raw listing, so rebuilds keep history.
+  - After every run (and `--reparse`): `isActive` = closing date not passed AND some source showed it
+    in that source's latest **successful** run (failed runs never close; a source with no successful run
+    yet counts as seen). Closed jobs reopen if seen again. Job lastSeenAt = newest source sighting.
+  - `pnpm dedupe:rebuild` = delete every untracked job, then re-parse all sources (no network).
+  - Result: 372 → **333 jobs** (391 source links, none lost), 313 open / 20 closed (17 Rooster listings
+    no longer fetched since keyword searches became page-1-only; 3 ikman past closing). 186 tests.
+  - Known: "Intern - Dialog Enterprise" is "Other" on Dialog's own page but CloudDevOps via intern.lk's
+    category, so only the intern.lk copy is kept — a classifier question, not dedupe.
