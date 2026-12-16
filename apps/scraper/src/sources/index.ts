@@ -1,5 +1,6 @@
 import type { SourceAdapter } from "./types.ts";
 import { workday } from "./workday.ts";
+import { xpressjobs } from "./xpressjobs.ts";
 
 // One entry per scraped source. `name` must match the `sources` table (pnpm db:seed).
 export const adapters: SourceAdapter[] = [
@@ -8,7 +9,16 @@ export const adapters: SourceAdapter[] = [
     company: "Sysco LABS",
     host: "wd5.myworkdaysite.com",
     tenant: "sysco",
-    site: "syscocareers",
+    sites: ["syscocareers"],
     appliedFacets: { locations: ["b014cc62fe6601b8d666502cd5287f36"] }, // "Sysco LABS - Sri Lanka"
   }),
+  workday({
+    name: "LSEG",
+    company: "LSEG",
+    host: "lseg.wd3.myworkdayjobs.com",
+    tenant: "lseg",
+    sites: ["Careers", "Graduate_Careers"], // interns may be posted on the graduate site
+    appliedFacets: { locationCountry: ["db69e062446c11de98360015c5e6daf6"] }, // Country = Sri Lanka
+  }),
+  xpressjobs,
 ];
