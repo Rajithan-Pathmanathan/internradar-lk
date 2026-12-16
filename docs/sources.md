@@ -154,9 +154,14 @@ bots, while its HTML career host does not — always check the exact host you wi
 
 ### Pearson
 - `https://pearson.jobs` (Nuxt site). robots.txt: disallows only `/*feed/` and `/*feeds/`.
-- Method: **JSON** — `GET https://pearson.jobs/api/v1/solr/search?location=Colombo&page=1&num_items=15`
-  (2 Colombo jobs on 2026-12-16, both Hybrid).
-- Job page: `https://pearson.jobs/colombo-lka/<slug>/<32-hex-id>/job/` → rawId = the hex id.
+- Method: **JSON** — `GET https://pearson.jobs/api/v1/solr/search?location=Sri%20Lanka&page=1&num_items=15`
+  → `{ jobs[], pagination{ total, has_more_pages } }`. **Built (Phase 3):** `location=Sri Lanka` finds 7
+  jobs vs 2 for `Colombo` (the rest are "Virtual, LKA", still marked Hybrid). 1 request per run, no details.
+- Fields: `guid` (rawId), `title_exact`, `title_slug`, `location_exact`, `date_new` (posted),
+  `description`, `other` = JSON string with `WorkPlaceTypeCode` (Hybrid/Remote/Onsite). No closing date.
+  Volatile (dropped before hashing): `score`, `salted_date`, `_version_`.
+- Job page: `https://pearson.jobs/<slug(location_exact)>/<title_slug>/<guid>/job/`
+  (e.g. `colombo-lka/…`, `virtual-lka/…`) — taken from the site's own links; the page itself is JS-rendered.
 - Apply happens on Oracle HCM (`hccz.fa.em3.oraclecloud.com`) — we only store the link.
 
 ### WSO2 / Choreo Labs

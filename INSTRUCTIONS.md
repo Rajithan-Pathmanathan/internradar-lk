@@ -154,8 +154,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | LSEG | `sources/workday.ts` (config in `sources/index.ts`) | 🟨 built + unit-tested; live run blocked by HTTP 429 on 2026-12-16 → run once on a later day and check `itemsNew` then `0` |
 | XpressJobs | `sources/xpressjobs.ts` | ✅ live-verified 2026-12-16 (230 jobs) |
 | intern.lk | `sources/internlk.ts` | ✅ live-verified 2026-12-16 (196 jobs, 22 IT internships) |
-| Pearson | — | ⬜ next (JSON) |
-| Rooster.jobs | — | ⬜ (JSON; capture POST body in DevTools first) |
+| Pearson | `sources/pearson.ts` | ✅ live-verified 2026-12-16 (7 jobs, 1 request) |
+| Rooster.jobs | — | ⬜ next (JSON; capture POST body by wrapping `window.fetch`, see intern.lk log entry) |
 | WSO2, MillenniumIT ESP, N-able, IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio — add `cheerio` dependency with the first one) |
 | Virtusa, NCINGA | — | ⛔ skipped (see `docs/sources.md`) |
 
@@ -641,3 +641,7 @@ Add one entry per work session (newest at the bottom).
   names (e.g. "Sysco LABS Technologies (Pvt) Ltd") → Phase 5 needs a company alias map.
   Recon tip that worked: in the browser, wrap `window.fetch` to record request bodies, then use the
   site's own filter UI — far better than guessing body keys. Next: Pearson.
+- **2026-12-16 — Pearson done (Claude Code).** `location=Sri Lanka` (7 jobs) instead of Colombo (2).
+  Work mode from `other.WorkPlaceTypeCode`. Docker Desktop stopped by itself twice today — if
+  `pnpm scrape` says "Can't reach database server", start Docker Desktop and `pnpm db:up`.
+  Next: Rooster.jobs.
