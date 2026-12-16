@@ -45,7 +45,13 @@ const slowdownByHost = new Map<string, number>(); // extra gap after the host sa
 const randomGapMs = () => 3000 + Math.random() * 2000;
 const RETRY_WAIT_MS = [30_000, 60_000]; // used when the server sends no Retry-After header
 
-export type FetchOptions = { method?: "GET" | "POST"; headers?: Record<string, string>; body?: string; source?: string };
+export type FetchOptions = {
+  method?: "GET" | "POST";
+  headers?: Record<string, string>;
+  body?: string;
+  source?: string;
+  minGapMs?: number; // a site that asks for slower crawling than our 3–5 s (e.g. ITPro.lk: 10 s)
+};
 
 /** Fetch `url` politely and return the body as text. Requests to the same host run one at a time. */
 export function politeFetch(url: string, opts: FetchOptions = {}): Promise<string> {
@@ -60,7 +66,7 @@ async function fetchNow(url: string, opts: FetchOptions): Promise<string> {
   const { origin, host } = new URL(url);
   if (!robotsByOrigin.has(origin)) {
     robotsByOrigin.set(origin, loadRobots(origin));
-    nextSlotByHost.set(host, Date.now() + randomGapMs()); // the robots.txt fetch counts as a request
+    nextSlotByHost.set(host, Date.now() + Math.max(randomGapMs(), opts.minGapMs ?? 0)); // the robots.txt fetch counts as a request
   }
   const robots = await robotsByOrigin.get(origin)!;
   if (!robots.isAllowed(url)) throw new RobotsDisallowed(`robots.txt disallows ${url}`);
@@ -77,7 +83,7 @@ async function fetchNow(url: string, opts: FetchOptions): Promise<string> {
       // The host wants us slower: add 5 s, doubling up to 30 s, for the rest of this run.
       slowdownByHost.set(host, Math.min(30_000, Math.max(5_000, (slowdownByHost.get(host) ?? 0) * 2)));
     }
-    const gapMs = Math.max(randomGapMs() + (slowdownByHost.get(host) ?? 0), robots.crawlDelayMs);
+    const gapMs = Math.max(randomGapMs() + (slowdownByHost.get(host) ?? 0), robots.crawlDelayMs, opts.minGapMs ?? 0);
     nextSlotByHost.set(host, Date.now() + gapMs);
     console.log(JSON.stringify({ event: "http", at: new Date().toISOString(), method: opts.method ?? "GET", url, status: res.status }));
 
