@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { parseTopJobs, topJobsDate, topJobsRows } from "../src/sources/topjobs.ts";
+import { parseTopJobs, topJobsRows } from "../src/sources/topjobs.ts";
 
 const rows = topJobsRows(await readFile(new URL("./fixtures/topjobs-hns.html", import.meta.url), "utf8"), "HNS");
 const parse = (jc: string) => parseTopJobs({ rawId: jc, url: "x", payload: rows.find((r) => r.jc === jc) });
@@ -28,11 +28,6 @@ test("IT internships and cyber security trainee roles", () => {
   const t = parse("0001581778"); // Union Assurance IT Trainee - Cyber Security
   assert.equal(t?.roleType, "Trainee");
   assert.equal(t?.category, "CybersecuritySOC");
-});
-
-test("topJobsDate", () => {
-  assert.equal(topJobsDate("Fri Dec 5 2026"), "2026-12-05");
-  assert.equal(topJobsDate(""), null);
 });
 
 test("parseTopJobs returns null for an empty payload", () => {

@@ -4,6 +4,7 @@
 // company ("Dialog Axiata PLC" or "Interns"), office location, closing date dd/mm/yyyy and the full
 // description in a hidden input. Node fetch gets 200 on both hosts (2026-12-16). 2 requests per run.
 import * as cheerio from "cheerio";
+import { parseDate } from "../lib/dates.ts";
 import { politeFetch } from "../lib/http.ts";
 import { categoryOf, htmlToText, roleTypeOf, workModeOf } from "../pipeline/normalize.ts";
 import type { NormalizedJob, RawItem, SourceAdapter } from "./types.ts";
@@ -52,9 +53,6 @@ export const dialog: SourceAdapter = {
   parse: parseDialog,
 };
 
-/** "31/12/2026" → "2026-12-31" */
-export const dmyToIso = (s: string) => s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)?.slice(1).reverse().join("-") ?? null;
-
 export function parseDialog(item: RawItem): NormalizedJob | null {
   const j = item.payload as DialogJob;
   if (!j?.title) return null;
@@ -62,16 +60,17 @@ export function parseDialog(item: RawItem): NormalizedJob | null {
   return {
     title: j.title,
     company: "Dialog Axiata",
-    category: categoryOf(j.title),
+    category: categoryOf(j.title, j.description),
     roleType: roleType === "Excluded" && j.company === "Interns" ? "Intern" : roleType,
     location: j.office ? `Colombo (${j.office})` : "Colombo", // all offices listed are Colombo head-office buildings
     workMode: workModeOf(j.description),
     postedDate: null,
-    closingDate: dmyToIso(j.closing),
+    closingDate: parseDate(j.closing),
     skills: [],
     source: NAME,
     applyUrl: item.url,
     sourceUrl: item.url,
     rawId: j.code,
+    description: j.description,
   };
 }

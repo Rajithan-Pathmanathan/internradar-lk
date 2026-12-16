@@ -5,6 +5,7 @@
 // Row: tr[onclick="createAlert(rid, ac, jc, ec, …)"], h2 = title, h1 = company, then opening date,
 // closing date ("Tue Dec 29 2026") and town cells. Many ads are images → title-only is all we get.
 import * as cheerio from "cheerio";
+import { parseDate } from "../lib/dates.ts";
 import { politeFetch } from "../lib/http.ts";
 import { categoryOf, roleTypeOf } from "../pipeline/normalize.ts";
 import type { NormalizedJob, RawItem, SourceAdapter } from "./types.ts";
@@ -53,14 +54,6 @@ export const topjobs: SourceAdapter = {
   parse: parseTopJobs,
 };
 
-const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
-
-/** "Tue Dec 29 2026" → "2026-12-29" */
-export function topJobsDate(s: string): string | null {
-  const m = s.match(/([A-Z][a-z]{2}) (\d{1,2}) (\d{4})/);
-  return m && MONTHS[m[1]] ? `${m[3]}-${MONTHS[m[1]]}-${m[2].padStart(2, "0")}` : null;
-}
-
 export function parseTopJobs(item: RawItem): NormalizedJob | null {
   const r = item.payload as TopJobsRow;
   if (!r?.title) return null;
@@ -71,8 +64,8 @@ export function parseTopJobs(item: RawItem): NormalizedJob | null {
     roleType: roleTypeOf(r.title),
     location: r.town,
     workMode: "Unknown", // the ad body is often an image
-    postedDate: topJobsDate(r.opening),
-    closingDate: topJobsDate(r.closing),
+    postedDate: parseDate(r.opening),
+    closingDate: parseDate(r.closing),
     skills: [],
     source: NAME,
     applyUrl: r.url,

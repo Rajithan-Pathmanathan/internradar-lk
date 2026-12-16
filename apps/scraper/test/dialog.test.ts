@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { dialogJobs, dialogPortalUrl, dmyToIso, parseDialog } from "../src/sources/dialog.ts";
+import { dialogJobs, dialogPortalUrl, parseDialog } from "../src/sources/dialog.ts";
 
 const PORTAL = "https://hcmcloud.dialog.lk/CareerPortal/Careers?q=bEopnWmcv9llMiBG3zygOw%3D%3D";
 const jobs = dialogJobs(await readFile(new URL("./fixtures/dialog-portal.html", import.meta.url), "utf8"), PORTAL);
@@ -37,11 +37,6 @@ test("intern roles, including the 'Interns' company group", () => {
   assert.equal(parse("5279")?.roleType, "Intern"); // Intern - Dialog Enterprise
   assert.equal(parse("5279")?.closingDate, "2026-12-30");
   assert.equal(parse("5266")?.roleType, "Intern"); // company "Interns"
-});
-
-test("dmyToIso", () => {
-  assert.equal(dmyToIso("31/01/2027"), "2027-01-31");
-  assert.equal(dmyToIso("soon"), null);
 });
 
 test("parseDialog returns null for an empty payload", () => {
