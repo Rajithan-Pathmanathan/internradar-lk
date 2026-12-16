@@ -1,4 +1,5 @@
 import type { SourceAdapter } from "./types.ts";
+import { internlk } from "./internlk.ts";
 import { workday } from "./workday.ts";
 import { xpressjobs } from "./xpressjobs.ts";
 
@@ -21,4 +22,5 @@ export const adapters: SourceAdapter[] = [
     appliedFacets: { locationCountry: ["db69e062446c11de98360015c5e6daf6"] }, // Country = Sri Lanka
   }),
   xpressjobs,
+  internlk,
 ];
