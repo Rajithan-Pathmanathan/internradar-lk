@@ -160,7 +160,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
 | MillenniumIT ESP | `sources/mitesp.ts` | ✅ live-verified 2026-12-16 (42 jobs, 3 internships, 2 requests) |
 | N-able | `sources/nable.ts` | ✅ live-verified 2026-12-16 (11 jobs, 1 request) |
 | NCINGA (`ncinga.net`) | `sources/ncinga.ts` | ✅ live-verified 2026-12-16 (4 jobs, 2 internships, 5 requests) |
-| IFS, ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; IFS next — probe with Node fetch first) |
+| IFS | `sources/ifs.ts` | ✅ live-verified 2026-12-16 (24 Colombo jobs, 1 request) |
+| ITPro.lk, Dialog, TopJobs | — | ⬜ (Cheerio; probe with Node fetch first) |
 | ikman.lk (IT and Network Industry) | `sources/ikman.ts` | ✅ live-verified 2026-12-16 (91 ads, 4 requests) |
 | Virtusa, LinkedIn | — | ⛔ skipped (bot protection / robots.txt `Disallow: /`) |
 
@@ -671,3 +672,5 @@ Add one entry per work session (newest at the bottom).
   with a closing date → Phase 5 dedupe must not depend on closingDate alone. Tip: after changing a
   parser, set `"parsedAt" = null` for that source's raw_listings and run once to re-parse.
   Next: IFS.
+- **2026-12-16 — IFS done (Claude Code).** SmartRecruiters HTML `?location=Colombo`, work mode from card
+  tooltip. User asked to finish the remaining sources without per-source approvals.

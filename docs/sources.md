@@ -222,6 +222,11 @@ bots, while its HTML career host does not — always check the exact host you wi
     the host has no robots file → allowed.
 - Method: **Cheerio** on the HTML career page (filter Colombo / Sri Lanka; check its pagination).
 - rawId = numeric posting id.
+- **Built (Phase 3):** `?location=Colombo` → all Colombo jobs server-rendered (24 on 2026-12-16; `page=1`
+  is empty; main page group says 24). The `?search=&page=0&location=Colombo%2C%20LK` link from the page
+  renders by JS → empty to us. Work mode from the card tooltip (`spl-tooltip content="Employees work in a
+  hybrid mode"` / "…can work remotely"). 1 request. A new posting appeared between the two test runs —
+  change detection picked it up.
 
 ### Dialog Axiata
 - `https://dialog.lk/careers` links to **MiHCM** portal:
