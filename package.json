@@ -16,7 +16,8 @@
     "scrape": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts",
     "test": "node --import tsx --test \"apps/scraper/test/*.test.ts\"",
     "typecheck": "tsc -p packages/db && tsc -p apps/scraper",
-    "audit:dropped": "tsx --env-file=.env apps/scraper/src/pipeline/audit.ts"
+    "audit:dropped": "tsx --env-file=.env apps/scraper/src/pipeline/audit.ts",
+    "dedupe:rebuild": "tsx --env-file=.env apps/scraper/src/pipeline/run.ts --rebuild"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

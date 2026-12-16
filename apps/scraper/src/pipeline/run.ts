@@ -1,24 +1,36 @@
-// Entry point: pnpm scrape [--source "Sysco LABS"] [--reparse]
+// Entry point: pnpm scrape [--source "Sysco LABS"] [--reparse] [--rebuild]
 // For each enabled source that has an adapter:
 //   1. log a ScrapeRun   2. fetch → upsert raw_listings (new / changed / unchanged by content hash)
 //   3. parse + classify pending raw listings → upsert jobs + job_sources (or drop if out of scope)
 //   4. close the ScrapeRun
+// After all sources: mark jobs open/closed (closing date passed, or gone from the latest successful run).
 // --reparse: skip 1, 2 and 4 — mark every stored raw listing pending and redo step 3. No network.
+// --rebuild (pnpm dedupe:rebuild): delete every job the owner does not track, then --reparse all sources.
 // One failing source never stops the others.
 import { parseArgs } from "node:util";
 import { prisma, type Prisma, type Source } from "@internradar/db";
-import { sha256 } from "../lib/cache.ts";
+import { colomboDate, sha256 } from "../lib/cache.ts";
 import { adapters } from "../sources/index.ts";
 import { classify } from "./classify.ts";
+import { findMatch, fingerprint, isOpen, mergeJob, type JobFields } from "./dedupe.ts";
 import type { NormalizedJob, SourceAdapter } from "../sources/types.ts";
 
-const { values: args } = parseArgs({ options: { source: { type: "string" }, reparse: { type: "boolean" } } });
+const { values: args } = parseArgs({ options: { source: { type: "string" }, reparse: { type: "boolean" }, rebuild: { type: "boolean" } } });
+// (declared before the top-level loop runs) Active jobs for fuzzy matching, reloaded per source and kept current while parsing.
+const CANDIDATE = { id: true, company: true, title: true, closingDate: true } as const;
+type Candidate = { id: number; company: string; title: string; closingDate: Date | null };
+let active: Candidate[] = [];
+if (args.rebuild && args.source) throw new Error("--rebuild works on all sources; drop --source");
 
 const sources = await prisma.source.findMany({
   where: { enabled: true, ...(args.source ? { name: args.source } : {}) },
   orderBy: { id: "asc" },
 });
 if (args.source && sources.length === 0) console.error(`No enabled source named "${args.source}" (run pnpm db:seed?)`);
+if (args.rebuild) {
+  const { count } = await prisma.job.deleteMany({ where: { tracking: { is: null } } }); // job_sources cascade
+  console.log(JSON.stringify({ event: "rebuild", deletedJobs: count }));
+}
 
 for (const source of sources) {
   const adapter = adapters.find((a) => a.name === source.name);
@@ -26,9 +38,10 @@ for (const source of sources) {
     if (args.source) console.error(`No adapter written yet for "${source.name}"`);
     continue;
   }
-  if (args.reparse) await reparseSource(source, adapter);
+  if (args.reparse || args.rebuild) await reparseSource(source, adapter);
   else await runSource(source, adapter);
 }
+await updateOpenClosed();
 await prisma.$disconnect();
 
 async function runSource(source: Source, adapter: SourceAdapter) {
@@ -73,6 +86,7 @@ async function storeRaw(sourceId: number, rawId: string, url: string, payload: u
       where,
       data: { url, payload: payload as Prisma.InputJsonValue, contentHash, lastSeenAt: now, parsedAt: null },
     });
+    await prisma.jobSource.updateMany({ where: { rawListingId: existing.id }, data: { lastSeenAt: now } });
     return "changed";
   }
   await prisma.rawListing.update({ where, data: { lastSeenAt: now } });
@@ -83,13 +97,15 @@ async function storeRaw(sourceId: number, rawId: string, url: string, payload: u
 /** Turn every not-yet-parsed raw listing of this source into a Job (+ JobSource link), or drop it. */
 async function parsePending(sourceId: number, adapter: SourceAdapter) {
   const pending = await prisma.rawListing.findMany({ where: { sourceId, parsedAt: null } });
+  const isCompanyPage = (await prisma.source.findUniqueOrThrow({ where: { id: sourceId } })).kind === "COMPANY";
+  active = await prisma.job.findMany({ where: { isActive: true }, select: CANDIDATE });
   let parsed = 0;
   const dropped = { remote: 0, location: 0, domain: 0 };
   for (const raw of pending) {
     try {
       const parsedJob = adapter.parse({ rawId: raw.rawId, url: raw.url, payload: raw.payload });
       const verdict = parsedJob ? classify(parsedJob) : null;
-      if (verdict && !verdict.dropReason) await saveJob(sourceId, raw.id, verdict.job);
+      if (verdict && !verdict.dropReason) await saveJob(sourceId, raw, verdict.job, isCompanyPage);
       else {
         if (verdict?.dropReason) dropped[verdict.dropReason]++;
         await unlinkRaw(raw.id); // was it in scope before? remove its Job link now
@@ -114,32 +130,91 @@ async function unlinkRaw(rawListingId: number) {
 
 /** A job no source lists any more is removed — unless the owner already tracks it (Saved/Applied…). */
 async function deleteIfOrphan(jobId: number) {
-  await prisma.job.deleteMany({ where: { id: jobId, sources: { none: {} }, tracking: { is: null } } });
+  const { count } = await prisma.job.deleteMany({ where: { id: jobId, sources: { none: {} }, tracking: { is: null } } });
+  if (count) active = active.filter((c) => c.id !== jobId);
 }
 
-async function saveJob(sourceId: number, rawListingId: number, job: NormalizedJob) {
-  // ponytail: exact-match fingerprint only. Phase 5 adds normalization + fuzzy (>= 0.85) merging.
-  const fingerprint = [job.company, job.title, job.closingDate ?? "none"].map((s) => s.toLowerCase().trim()).join("|");
-  const now = new Date();
-  const data = {
-    title: job.title,
-    company: job.company,
-    category: job.category,
-    roleType: job.roleType,
-    location: job.location,
-    workMode: job.workMode,
-    postedDate: job.postedDate ? new Date(job.postedDate) : null,
-    closingDate: job.closingDate ? new Date(job.closingDate) : null,
-    skills: job.skills,
-    applyUrl: job.applyUrl,
+// function declarations (hoisted): the top-level loop above calls into these before this line runs
+function day(d: Date | null) {
+  return d ? d.toISOString().slice(0, 10) : null;
+}
+function asKey(c: Candidate) {
+  return { ...c, closingDate: day(c.closingDate) };
+}
+function toDb(f: JobFields) {
+  return { ...f, postedDate: f.postedDate ? new Date(f.postedDate) : null, closingDate: f.closingDate ? new Date(f.closingDate) : null };
+}
+type RawSeen = { id: number; firstSeenAt: Date; lastSeenAt: Date };
+
+/** Put one in-scope posting into jobs: same fingerprint or a fuzzy match → merge, else a new job. */
+async function saveJob(sourceId: number, raw: RawSeen, job: NormalizedJob, isCompanyPage: boolean) {
+  const fp = fingerprint(job);
+  const fields: JobFields = {
+    title: job.title, company: job.company, category: job.category, roleType: job.roleType, location: job.location,
+    workMode: job.workMode, postedDate: job.postedDate, closingDate: job.closingDate, skills: job.skills, applyUrl: job.applyUrl,
   };
-  const saved = await prisma.job.upsert({
-    where: { fingerprint },
-    create: { fingerprint, ...data },
-    update: { ...data, lastSeenAt: now, isActive: true },
+  const target =
+    (await prisma.job.findUnique({ where: { fingerprint: fp }, select: { id: true } })) ??
+    findMatch({ company: job.company, title: job.title, closingDate: job.closingDate }, active.map(asKey));
+
+  let jobId: number;
+  if (!target) {
+    const created = await prisma.job.create({
+      data: { fingerprint: fp, ...toDb(fields), firstSeenAt: raw.firstSeenAt, lastSeenAt: raw.lastSeenAt },
+      select: CANDIDATE,
+    });
+    active.push(created);
+    jobId = created.id;
+  } else {
+    jobId = target.id;
+    const stored = await prisma.job.findUniqueOrThrow({ where: { id: jobId }, include: { sources: { select: { rawListingId: true } } } });
+    // Only this raw listing feeds the job (e.g. a re-parse): its new values replace the old ones.
+    const soleSource = stored.sources.every((s) => s.rawListingId === raw.id);
+    const merged = soleSource
+      ? fields
+      : mergeJob({ ...stored, postedDate: day(stored.postedDate), closingDate: day(stored.closingDate) }, fields, isCompanyPage);
+    const newFp = fingerprint(merged);
+    const fpFree = newFp === stored.fingerprint || !(await prisma.job.findUnique({ where: { fingerprint: newFp }, select: { id: true } }));
+    const updated = await prisma.job.update({
+      where: { id: jobId },
+      data: {
+        ...toDb(merged),
+        ...(fpFree ? { fingerprint: newFp } : {}),
+        firstSeenAt: raw.firstSeenAt < stored.firstSeenAt ? raw.firstSeenAt : stored.firstSeenAt,
+        lastSeenAt: raw.lastSeenAt > stored.lastSeenAt ? raw.lastSeenAt : stored.lastSeenAt,
+      },
+      select: CANDIDATE,
+    });
+    active = [...active.filter((c) => c.id !== jobId), updated];
+  }
+
+  const link = { jobId, sourceId, sourceUrl: job.sourceUrl, applyUrl: job.applyUrl, lastSeenAt: raw.lastSeenAt };
+  const before = await prisma.jobSource.findUnique({ where: { rawListingId: raw.id }, select: { jobId: true } });
+  await prisma.jobSource.upsert({
+    where: { rawListingId: raw.id },
+    create: { rawListingId: raw.id, firstSeenAt: raw.firstSeenAt, ...link },
+    update: link,
   });
-  const link = { jobId: saved.id, sourceId, sourceUrl: job.sourceUrl, applyUrl: job.applyUrl, lastSeenAt: now };
-  const before = await prisma.jobSource.findUnique({ where: { rawListingId }, select: { jobId: true } });
-  await prisma.jobSource.upsert({ where: { rawListingId }, create: { rawListingId, ...link }, update: link });
-  if (before && before.jobId !== saved.id) await deleteIfOrphan(before.jobId); // fingerprint changed on re-parse
+  if (before && before.jobId !== jobId) await deleteIfOrphan(before.jobId); // moved to another job
+}
+
+/** Open = closing date not passed AND still shown by a source's latest successful run. Reopens too. */
+async function updateOpenClosed() {
+  const runs = await prisma.scrapeRun.groupBy({ by: ["sourceId"], where: { status: "Success" }, _max: { startedAt: true } });
+  const latest = new Map(runs.map((r) => [r.sourceId, r._max.startedAt!]));
+  const jobs = await prisma.job.findMany({
+    select: { id: true, isActive: true, closingDate: true, lastSeenAt: true, sources: { select: { sourceId: true, lastSeenAt: true } } },
+  });
+  const today = colomboDate();
+  const counts = { open: 0, closed: 0, nowClosed: 0, reopened: 0 };
+  for (const j of jobs) {
+    const open = isOpen(day(j.closingDate), j.sources, latest, today);
+    counts[open ? "open" : "closed"]++;
+    if (open !== j.isActive) counts[open ? "reopened" : "nowClosed"]++;
+    const seen = new Date(Math.max(j.lastSeenAt.getTime(), ...j.sources.map((x) => x.lastSeenAt.getTime())));
+    if (open !== j.isActive || seen.getTime() !== j.lastSeenAt.getTime()) {
+      await prisma.job.update({ where: { id: j.id }, data: { isActive: open, lastSeenAt: seen } });
+    }
+  }
+  console.log(JSON.stringify({ event: "open-closed", today, ...counts }));
 }
