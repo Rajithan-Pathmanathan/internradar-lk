@@ -1,5 +1,7 @@
 # InternRadar LK — Build Instructions (phase by phase)
 
+> **Quick status, pending work, blockers and full history: [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md).**
+
 This file is the **hand-off manual**. Any developer or AI agent (Claude Code, Antigravity,
 Cursor, …) should be able to open this repo, read this file + `CLAUDE.md`, and continue
 exactly where the last one stopped.
@@ -146,9 +148,9 @@ Tables (see `packages/db/prisma/schema.prisma`, each field is commented):
 | 2 | First scraper end to end (Sysco LABS via Workday JSON) | ✅ done |
 | 3 | Remaining scrapers, one at a time — see per-source table below | ✅ done 2026-12-16 (13 sources live; LSEG retry pending) — awaiting user OK for Phase 4 |
 | 4 | Classifier (role type, category, location, work mode, dates, skills) | ✅ done 2026-12-16 (Gampaha kept per owner) — next: Phase 5 |
-| 5 | Deduplication + change detection | ✅ built 2026-12-16 — awaiting owner OK |
+| 5 | Deduplication + change detection | ✅ done 2026-12-16 |
 | 6 | Scheduler on Oracle server + run logs | 🟡 built + tested locally 2026-12-16 — server setup by owner (docs/deploy.md) |
-| 7 | Dashboard (Next.js) | ✅ built 2026-12-16 — awaiting owner OK |
+| 7 | Dashboard (Next.js) | ✅ built 2026-12-16 — awaiting owner review |
 | 8 | Extras: Telegram, Google Tasks, LLM fallback | ⬜ |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (owner approved)
